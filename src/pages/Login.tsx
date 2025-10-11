@@ -5,7 +5,7 @@ import logo from '@/assets/logo2.svg';
 
 const Login: React.FC = () => {
   return (
-    <div className="flex h-screen w-screen items-center justify-center bg-gray-100 p-4">
+    <div className="flex h-screen w-screen items-center justify-center bg-[#CFE9EB] p-4">
       <div className="flex h-full max-h-[600px] w-full max-w-[1000px] overflow-hidden rounded-4xl bg-white shadow-2xl">
         
         <div 

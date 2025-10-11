@@ -38,7 +38,7 @@ export function AppSidebar() {
 
     return (
         <Sidebar className="border-r-0! text-primary-foreground w-[var(--sidebar-width-icon)]!">
-            <SidebarHeader className="flex items-center justify-center h-16 border-b border-primary-foreground/20">
+            <SidebarHeader className="flex items-center justify-center h-16">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center">
                     <span className="text-primary font-bold text-sm">L</span>
                 </div>
@@ -53,11 +53,11 @@ export function AppSidebar() {
                                 const isActive = location.pathname === item.href
 
                                 return (
-                                    <SidebarMenuItem key={item.label} className={`pr-2 ${isActive && "rounded-l-full bg-background"}`}>
+                                    <SidebarMenuItem key={item.label} className={`pr-0  ${isActive && "rounded-l-full bg-background "}`}>
                                         <SidebarMenuButton
                                             asChild
                                             isActive={isActive}
-                                            className="relative justify-center rounded-2xl z-1 h-16"
+                                            className="relative justify-center rounded-[1.3rem] z-1 h-14 " 
                                             title={item.label}
                                             size="lg"
                                         >
