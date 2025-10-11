@@ -57,12 +57,12 @@ export function AppSidebar() {
                                         <SidebarMenuButton
                                             asChild
                                             isActive={isActive}
-                                            className="justify-center rounded-2xl"
+                                            className="relative justify-center rounded-2xl z-1 h-16"
                                             title={item.label}
                                             size="lg"
                                         >
                                             <Link to={item.href}>
-                                                <Icon className="!size-6" />
+                                                <Icon className="!size-8" />
                                                 <span className="sr-only">{item.label}</span>
                                             </Link>
                                         </SidebarMenuButton>
