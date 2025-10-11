@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/useAuth'; // Ajusta la ruta si es necesario (as
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from '@tanstack/react-router'; // Usa el hook de navegación de TanStack
+import { useNavigate, useSearch } from '@tanstack/react-router'; // Usa el hook de navegación de TanStack
 
 // Importa los componentes de UI de shadcn
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,7 @@ type LoginFormValues = z.infer<typeof formSchema>;
 const LoginForm: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const search = useSearch({ from: '/login' });
   const [error, setError] = useState('');
 
   // 1. Inicializar el formulario con react-hook-form
@@ -60,7 +61,8 @@ const LoginForm: React.FC = () => {
 
       // Solo pasamos userData, no token
       login(data.data.admin);
-      navigate({ to: '/dashboard' });
+      const redirectTo = search.redirect || '/dashboard'; 
+      navigate({ to: redirectTo });
 
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error de conexión');

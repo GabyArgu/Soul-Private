@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { proyectoSchema, type ProyectoFormData } from "./schemas/proyectoSchema"
+import toast from "react-hot-toast"
 
 interface Proyecto {
     idProyecto?: number
@@ -23,10 +24,10 @@ interface Proyecto {
 }
 
 interface ProyectoFormProps {
-    onSuccess: (proyecto: Proyecto) => void
+    onSuccess?: (proyecto: Proyecto) => void
     onCancel: () => void
     proyectoEditar?: Proyecto | null
-    modo: 'crear' | 'editar'
+    modo: 'crear' | 'editar' | 'vista'
 }
 
 interface Institucion {
@@ -48,6 +49,8 @@ export function ProyectoForm({
     const [instituciones, setInstituciones] = useState<Institucion[]>([])
     const [modalidades, setModalidades] = useState<Modalidad[]>([])
     const [isLoadingCatalogos, setIsLoadingCatalogos] = useState(true)
+
+    const isVistaMode = modo === 'vista'
 
     const form = useForm<ProyectoFormData>({
         resolver: zodResolver(proyectoSchema),
@@ -104,15 +107,15 @@ export function ProyectoForm({
     useEffect(() => {
         if (isLoadingCatalogos) return;
 
-        if (modo === 'editar' && proyectoEditar) {
+        if ((modo === 'editar' || modo === 'vista') && proyectoEditar) {
             form.reset({
                 nombre: proyectoEditar.nombre || "",
                 descripcion: proyectoEditar.descripcion || "",
                 idInstitucion: proyectoEditar.idInstitucion?.toString() || "",
                 capacidad: proyectoEditar.capacidad || 0,
                 horasServicio: proyectoEditar.horasServicio || 0,
-                fechaInicio: proyectoEditar.fechaInicio || "",
-                fechaFin: proyectoEditar.fechaFin || "",
+                fechaInicio: proyectoEditar.fechaInicio.split('T')[0] || "",
+                fechaFin: proyectoEditar.fechaFin.split('T')[0] || "",
                 idModalidad: proyectoEditar.idModalidad?.toString() || "",
                 estado: proyectoEditar.estado ?? true
             })
@@ -132,6 +135,8 @@ export function ProyectoForm({
     }, [proyectoEditar, modo, form, isLoadingCatalogos])
 
     const onSubmit = async (data: ProyectoFormData) => {
+        if (isVistaMode || !onSuccess) return;
+
         try {
             const url = modo === 'crear' 
                 ? 'http://localhost:3000/api/proyectos'
@@ -154,8 +159,9 @@ export function ProyectoForm({
 
             const resultado = await response.json()
             onSuccess(resultado.data || resultado)
-            
+            toast.success(`Proyecto ${modo === 'crear' ? 'creado' : 'actualizado'} correctamente`)
         } catch (error) {
+            toast.error(error.message || 'Ha ocurrido un error')
             console.error(`Error ${modo === 'crear' ? 'creando' : 'actualizando'} proyecto:`, error)
         }
     }
@@ -177,7 +183,8 @@ export function ProyectoForm({
                             <FormControl>
                                 <Input 
                                     placeholder="Ingresa el nombre del proyecto" 
-                                    {...field} 
+                                    {...field}
+                                    readOnly={isVistaMode}
                                 />
                             </FormControl>
                             <FormMessage />
@@ -197,11 +204,14 @@ export function ProyectoForm({
                                     placeholder="Describe el proyecto..."
                                     className="resize-none"
                                     {...field}
+                                    readOnly={isVistaMode}
                                 />
                             </FormControl>
-                            <FormDescription>
-                                Opcional: Describe los objetivos y características del proyecto
-                            </FormDescription>
+                            {!isVistaMode && (
+                                <FormDescription>
+                                    Opcional: Describe los objetivos y características del proyecto
+                                </FormDescription>
+                            )}
                             <FormMessage />
                         </FormItem>
                     )}
@@ -218,7 +228,7 @@ export function ProyectoForm({
                                 <Select 
                                     onValueChange={field.onChange} 
                                     value={field.value}
-                                    disabled={isLoadingCatalogos}
+                                    disabled={isLoadingCatalogos || isVistaMode}
                                 >
                                     <FormControl>
                                         <SelectTrigger className="w-full overflow-hidden">
@@ -255,7 +265,7 @@ export function ProyectoForm({
                                 <Select 
                                     onValueChange={field.onChange} 
                                     value={field.value}
-                                    disabled={isLoadingCatalogos}
+                                    disabled={isLoadingCatalogos || isVistaMode}
                                 >
                                     <FormControl>
                                         <SelectTrigger>
@@ -296,6 +306,7 @@ export function ProyectoForm({
                                         type="number"
                                         placeholder="Número de participantes"
                                         {...field}
+                                        readOnly={isVistaMode}
                                     />
                                 </FormControl>
                                 <FormMessage />
@@ -315,6 +326,7 @@ export function ProyectoForm({
                                         type="number"
                                         placeholder="Total de horas"
                                         {...field}
+                                        readOnly={isVistaMode}
                                     />
                                 </FormControl>
                                 <FormMessage />
@@ -335,6 +347,7 @@ export function ProyectoForm({
                                     <Input
                                         type="date"
                                         {...field}
+                                        readOnly={isVistaMode}
                                     />
                                 </FormControl>
                                 <FormMessage />
@@ -353,6 +366,7 @@ export function ProyectoForm({
                                     <Input
                                         type="date"
                                         {...field}
+                                        readOnly={isVistaMode}
                                     />
                                 </FormControl>
                                 <FormMessage />
@@ -372,13 +386,17 @@ export function ProyectoForm({
                                     Estado del Proyecto
                                 </FormLabel>
                                 <FormDescription>
-                                    Activa o desactiva el proyecto en el sistema
+                                    {isVistaMode 
+                                        ? `El proyecto está ${field.value ? 'activo' : 'inactivo'}`
+                                        : 'Activa o desactiva el proyecto en el sistema'
+                                    }
                                 </FormDescription>
                             </div>
                             <FormControl>
                                 <Switch
                                     checked={field.value}
                                     onCheckedChange={field.onChange}
+                                    readOnly={isVistaMode}
                                 />
                             </FormControl>
                         </FormItem>
@@ -386,12 +404,19 @@ export function ProyectoForm({
                 />
 
                 <div className="flex justify-end space-x-2 pt-4">
-                    <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-                        Cancelar
+                    <Button 
+                        type="button" 
+                        variant="outline" 
+                        onClick={onCancel} 
+                        disabled={isSubmitting}
+                    >
+                        {isVistaMode ? 'Cerrar' : 'Cancelar'}
                     </Button>
-                    <Button type="submit" disabled={isSubmitting || isLoadingCatalogos}>
-                        {textoBoton}
-                    </Button>
+                    {!isVistaMode && (
+                        <Button type="submit" disabled={isSubmitting || isLoadingCatalogos}>
+                            {textoBoton}
+                        </Button>
+                    )}
                 </div>
             </form>
         </Form>

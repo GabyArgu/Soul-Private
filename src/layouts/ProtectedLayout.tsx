@@ -7,12 +7,14 @@ import {
 } from "@/components/ui/sidebar"
 import { Button } from '@/components/ui/button'
 import { BellIcon } from '@heroicons/react/24/solid'
+import { Toaster } from 'react-hot-toast'
 
 export const ProtectedLayout = () => {
     const { user } = useAuth()
 
     return (
         <SidebarProvider>
+            <Toaster />
             <AppSidebar />
 
             <div className="flex flex-1 flex-col">

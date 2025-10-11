@@ -12,6 +12,7 @@ export default function ProyectosPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [proyectoEditando, setProyectoEditando] = useState<Proyecto | null>(null);
+    const [modo, setModo] = useState<'crear' | 'editar' | 'vista'>('crear');
 
     const fetchProyectos = async () => {
         try {
@@ -45,12 +46,20 @@ export default function ProyectosPage() {
     // Abrir modal para crear
     const handleCrearClick = () => {
         setProyectoEditando(null);
+        setModo('crear');
         setIsModalOpen(true);
     }
 
     // Abrir modal para editar
     const handleEditarClick = (proyecto: Proyecto) => {
         setProyectoEditando(proyecto);
+        setModo('editar');
+        setIsModalOpen(true);
+    }
+
+    const handleVistaClick = (proyecto: Proyecto) => {
+        setProyectoEditando(proyecto);
+        setModo('vista');
         setIsModalOpen(true);
     }
 
@@ -58,7 +67,7 @@ export default function ProyectosPage() {
     const handleSuccess = () => {
         setIsModalOpen(false);
         setProyectoEditando(null);
-        fetchProyectos(); // Recargar la lista
+        fetchProyectos();
     }
 
     // Cuando se cancela
@@ -81,7 +90,7 @@ export default function ProyectosPage() {
                 throw new Error(`Error ${response.status}: ${response.statusText}`)
             }
 
-            const result = await response.json()
+            //const result = await response.json()
             fetchProyectos(); // Recargar la lista
         } catch (error) {
             console.error('Error eliminando proyecto:', error)
@@ -90,7 +99,7 @@ export default function ProyectosPage() {
 
 
     // Obtener las columnas pasando la función de editar
-    const columnas = getProyectosColumns(handleEditarClick, handleEliminarClick);
+    const columnas = getProyectosColumns(handleEditarClick, handleVistaClick, handleEliminarClick);
 
     return (
         <div className="container mx-auto py-6">
@@ -132,7 +141,7 @@ export default function ProyectosPage() {
                         onSuccess={handleSuccess}
                         onCancel={handleCancel}
                         proyectoEditar={proyectoEditando}
-                        modo={proyectoEditando ? "editar" : "crear"}
+                        modo={modo}
                     />
                 </DialogContent>
             </Dialog>

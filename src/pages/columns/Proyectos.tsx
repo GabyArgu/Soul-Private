@@ -23,7 +23,11 @@ export type Proyecto = {
 }
 
 // Función simple que retorna las columnas
-export function getProyectosColumns(onEditar: (proyecto: Proyecto) => void, onEliminar: (proyecto: Proyecto) => void): ColumnDef<Proyecto>[] {
+export function getProyectosColumns(
+    onEditar: (proyecto: Proyecto) => void, 
+    onVista: (proyecto: Proyecto) => void,
+    onEliminar: (proyecto: Proyecto) => void
+): ColumnDef<Proyecto>[] {
     return [
         {
             accessorKey: "idProyecto",
@@ -118,7 +122,7 @@ export function getProyectosColumns(onEditar: (proyecto: Proyecto) => void, onEl
                             variant="ghost" 
                             size="icon"
                             className="h-8 w-8"
-                            onClick={() => console.log('Ver proyecto:', proyecto.idProyecto)}
+                            onClick={() => onVista(proyecto)}
                         >
                             <EyeIcon className="h-4 w-4 text-blue-600" />
                         </Button>
