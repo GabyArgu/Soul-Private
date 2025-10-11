@@ -1,6 +1,6 @@
 // src/components/auth/LoginForm.tsx
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth'; // Ajusta la ruta si es necesario (asume '@/hooks' o '@/context/useAuth')
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,7 +29,8 @@ type LoginFormValues = z.infer<typeof formSchema>;
 
 const LoginForm: React.FC = () => {
   const { login } = useAuth();
-  const navigate = useNavigate(); // Hook para navegación programática
+  const navigate = useNavigate();
+  const [error, setError] = useState('');
 
   // 1. Inicializar el formulario con react-hook-form
   const form = useForm<LoginFormValues>({
@@ -41,25 +42,40 @@ const LoginForm: React.FC = () => {
   });
 
   // 2. Función que se llama al enviar el formulario (y es válido)
-  const onSubmit = (values: LoginFormValues) => {
-    // Aquí harías la llamada a tu API para autenticar.
-    console.log("Datos enviados:", values);
+  const onSubmit = async (values: LoginFormValues) => {
+    setError('');
 
-    // Si la autenticación API es exitosa:
-    const mockToken = 'jwt-mock-token-12345';
-    const mockUsername = values.carnet;
+    try {
+      const response = await fetch('http://localhost:3000/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+        credentials: 'include' // ← Importante para recibir cookies
+      });
 
-    login(mockToken, mockUsername);
+      const data = await response.json();
 
-    // Redirigir al dashboard (asume que la ruta protegida principal es '/')
-    // El router de TanStack se encargará de esto si la lógica de login es asíncrona,
-    // pero usamos navigate() aquí para una transición inmediata.
-    navigate({ to: '/' });
+      if (!response.ok) throw new Error(data.message || 'Error en el login');
+      if (data.error) throw new Error(data.message);
+
+      // Solo pasamos userData, no token
+      login(data.data.admin);
+      navigate({ to: '/dashboard' });
+
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error de conexión');
+    }
   };
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" autoComplete='off'>
+
+        {error && (
+          <div className="bg-destructive/15 text-destructive p-3 rounded-md text-sm">
+            {error}
+          </div>
+        )}
 
         {/* Campo de Carnet */}
         <FormField

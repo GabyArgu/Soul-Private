@@ -20,7 +20,7 @@ router.post('/register',
 // Login
 router.post('/login',
   [
-    body('email').isEmail().withMessage('Email inválido'),
+    body('carnet').notEmpty().withMessage('El carnet es requerido'),
     body('password').notEmpty().withMessage('La contraseña es requerida')
   ],
   authController.login
@@ -38,5 +38,8 @@ router.put('/change-password',
   ],
   authController.changePassword
 );
+
+// Logout
+router.post('/logout', verifyToken, authController.logout);
 
 module.exports = router;

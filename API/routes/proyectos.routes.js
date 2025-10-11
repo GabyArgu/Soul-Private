@@ -10,6 +10,9 @@ router.use(verifyToken);
 // Listar todos los proyectos
 router.get('/', proyectosController.getAll);
 
+// Obtener modalidades
+router.get('/modalidades', proyectosController.getModalidades);
+
 // Obtener un proyecto por ID
 router.get('/:id', proyectosController.getById);
 

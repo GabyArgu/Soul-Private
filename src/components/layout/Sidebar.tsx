@@ -11,29 +11,29 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import {
-    Home,
-    Users,
-    ShoppingCart,
-    Package,
-    BarChart3,
-    Settings,
-    CreditCard,
-    Bell,
-} from 'lucide-react'
+    HomeIcon,
+    UserIcon,
+    FolderOpenIcon,
+    UsersIcon,
+    BriefcaseIcon,
+    BellAlertIcon,
+    ArrowLeftStartOnRectangleIcon
+} from '@heroicons/react/24/solid';
 import { Link, useLocation } from '@tanstack/react-router'
+import { Button } from "../ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 const navigationItems = [
-    { icon: Home, label: 'Dashboard', href: '/dashboard' },
-    { icon: Users, label: 'Usuarios', href: '/users' },
-    { icon: ShoppingCart, label: 'Ventas', href: '/sales' },
-    { icon: Package, label: 'Productos', href: '/products' },
-    { icon: BarChart3, label: 'Reportes', href: '/reports' },
-    { icon: CreditCard, label: 'Pagos', href: '/payments' },
-    { icon: Bell, label: 'Notificaciones', href: '/notifications' },
-    { icon: Settings, label: 'Configuración', href: '/settings' },
+    { icon: HomeIcon, label: 'Dashboard', href: '/dashboard' },
+    { icon: UserIcon, label: 'Administradores', href: '/administradores' },
+    { icon: FolderOpenIcon, label: 'Proyectos', href: '/proyectos' },
+    { icon: UsersIcon, label: 'Proyectos Usuarios', href: '/proyectos-usuarios' },
+    { icon: BriefcaseIcon, label: 'Instituciones', href: '/instituciones' },
+    { icon: BellAlertIcon, label: 'Notificaciones', href: '/notificaciones' },
 ]
 
 export function AppSidebar() {
+    const { logout } = useAuth();
     const location = useLocation()
 
     return (
@@ -45,7 +45,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <SidebarGroup className="pr-0!">
+                <SidebarGroup className="pr-0! pt-4">
                     <SidebarGroupContent>
                         <SidebarMenu>
                             {navigationItems.map((item) => {
@@ -62,16 +62,16 @@ export function AppSidebar() {
                                             size="lg"
                                         >
                                             <Link to={item.href}>
-                                                <Icon className="h-5 w-5" />
+                                                <Icon className="!size-6" />
                                                 <span className="sr-only">{item.label}</span>
                                             </Link>
                                         </SidebarMenuButton>
                                         {isActive && (
                                             <>
-                                                <div className="absolute -top-2 right-0 w-2 h-2 bg-background"></div>
-                                                <div className="absolute -top-4 right-0 w-4 h-4 bg-primary rounded-full"></div>
-                                                <div className="absolute -bottom-2 right-0 w-2 h-2 bg-background"></div>
-                                                <div className="absolute -bottom-4 right-0 w-4 h-4 bg-primary rounded-full"></div>
+                                                <div className="absolute -top-4 right-0 w-4 h-4 bg-background"></div>
+                                                <div className="absolute -top-8 right-0 w-8 h-8 bg-primary rounded-full"></div>
+                                                <div className="absolute -bottom-4 right-0 w-4 h-4 bg-background"></div>
+                                                <div className="absolute -bottom-8 right-0 w-8 h-8 bg-primary rounded-full"></div>
                                             </>
                                         )}
                                     </SidebarMenuItem>
@@ -82,10 +82,8 @@ export function AppSidebar() {
                 </SidebarGroup>
             </SidebarContent>
 
-            <SidebarFooter className="p-4 border-t border-primary-foreground/20 flex justify-center">
-                <div className="w-8 h-8 bg-primary-foreground rounded-full flex items-center justify-center">
-                    <span className="text-primary text-xs font-medium">U</span>
-                </div>
+            <SidebarFooter className="p-4 flex justify-center flex-row">
+                <Button onClick={logout} size="icon" className="hover:bg-white hover:text-sidebar-accent-foreground"><ArrowLeftStartOnRectangleIcon className="!size-6" /></Button>
             </SidebarFooter>
         </Sidebar>
     )

@@ -2,14 +2,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
-    Activity,
-    Users,
-    DollarSign,
-    ShoppingCart,
-    TrendingUp,
-    Calendar,
-    ArrowUpRight
-} from 'lucide-react';
+  ChartBarIcon,
+  UsersIcon,
+  CurrencyDollarIcon,
+  ShoppingCartIcon,
+  CalendarIcon,
+  ArrowTopRightOnSquareIcon
+} from '@heroicons/react/24/solid';
 
 export default function Dashboard() {
     // Datos de ejemplo - en una app real vendrían de tu API
@@ -18,28 +17,28 @@ export default function Dashboard() {
             title: "Ventas Totales",
             value: "$45,231.89",
             description: "+20.1% desde el mes pasado",
-            icon: DollarSign,
+            icon: CurrencyDollarIcon,
             trend: "up"
         },
         {
             title: "Usuarios Activos",
             value: "+2,350",
             description: "+180.1% desde el mes pasado",
-            icon: Users,
+            icon: UsersIcon,
             trend: "up"
         },
         {
             title: "Pedidos",
             value: "+12,234",
             description: "+19% desde el mes pasado",
-            icon: ShoppingCart,
+            icon: ShoppingCartIcon,
             trend: "up"
         },
         {
             title: "Rendimiento",
             value: "99.8%",
             description: "+2% desde el mes pasado",
-            icon: Activity,
+            icon: ChartBarIcon,
             trend: "up"
         }
     ];
@@ -63,11 +62,11 @@ export default function Dashboard() {
                 </div>
                 <div className="flex items-center space-x-2">
                     <Button variant="outline" size="sm">
-                        <Calendar className="mr-2 h-4 w-4" />
+                        <CalendarIcon className="mr-2 h-4 w-4" />
                         Hoy
                     </Button>
                     <Button size="sm">
-                        <TrendingUp className="mr-2 h-4 w-4" />
+                        <ChartBarIcon className="mr-2 h-4 w-4" />
                         Generar Reporte
                     </Button>
                 </div>
@@ -106,7 +105,7 @@ export default function Dashboard() {
                     <CardContent className="pl-2">
                         <div className="h-[300px] flex items-center justify-center border rounded-lg bg-muted/50">
                             <div className="text-center text-muted-foreground">
-                                <TrendingUp className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                                <ChartBarIcon className="h-12 w-12 mx-auto mb-2 opacity-50" />
                                 <p>Gráfico de ventas</p>
                                 <p className="text-sm">(Aquí iría tu gráfico con Recharts o Chart.js)</p>
                             </div>
@@ -142,7 +141,7 @@ export default function Dashboard() {
                         </div>
                         <Button variant="ghost" className="w-full mt-4">
                             Ver toda la actividad
-                            <ArrowUpRight className="ml-2 h-4 w-4" />
+                            <ArrowTopRightOnSquareIcon className="ml-2 h-4 w-4" />
                         </Button>
                     </CardContent>
                 </Card>
@@ -167,7 +166,7 @@ export default function Dashboard() {
                             <div key={index} className="flex items-center justify-between">
                                 <div className="flex items-center space-x-4">
                                     <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
-                                        <ShoppingCart className="h-4 w-4 text-primary" />
+                                        <ShoppingCartIcon className="h-4 w-4 text-primary" />
                                     </div>
                                     <div>
                                         <p className="text-sm font-medium">{product.name}</p>

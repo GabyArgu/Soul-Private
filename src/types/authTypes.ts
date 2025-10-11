@@ -1,10 +1,9 @@
-// src/context/authTypes.ts
+import type { Administrador } from "@/interfaces/administrador";
 
-// Mueve la interfaz aquí para ser usada en AuthProvider y useAuth
 export interface AuthContextType {
   isAuthenticated: boolean;
-  user: { username: string } | null;
-  login: (token: string, username: string) => void;
+  user: Administrador | null;
+  login: (userData: Administrador) => void;
   logout: () => void;
   isLoading: boolean;
 }

@@ -33,7 +33,7 @@ const getAll = async (req, res) => {
     const result = await request.query(`
       SELECT p.idProyecto, p.nombre, p.descripcion, p.capacidad, p.horasServicio,
              p.fechaInicio, p.fechaFin, p.estado, p.fechaCreación, p.fechaActualizado,
-             i.nombre as institucion, i.idDepartamento, i.idMunicipio,
+             i.idInstitucion, i.nombre as institucion, i.idDepartamento, i.idMunicipio,
              m.nombre as modalidad, m.idModalidad,
              a.nombreCompleto as creadoPor
       FROM proyectos p
@@ -134,6 +134,17 @@ const getById = async (req, res) => {
   } catch (err) {
     console.error('Error en getById:', err);
     res.status(500).json({ error: true, message: 'Error al obtener proyecto' });
+  }
+};
+
+const getModalidades = async (req, res) => {
+  try {
+    const pool = await getConnection();
+    const result = await pool.request().query('SELECT idModalidad, nombre FROM modalidades ORDER BY nombre ASC');
+    res.json({ error: false, data: result.recordset });
+  } catch (err) {
+    console.error('Error en getModalidades:', err);
+    res.status(500).json({ error: true, message: 'Error al obtener modalidades' });
   }
 };
 
@@ -491,6 +502,7 @@ const updateIdiomas = async (req, res) => {
 module.exports = {
   getAll,
   getById,
+  getModalidades,
   create,
   update,
   toggleEstado,

@@ -14,34 +14,49 @@ import { ProtectedLayout } from '@/layouts/ProtectedLayout';
 // Import pages
 import Login from '@/pages/Login';
 import Dashboard from '@/pages/Dashboard';
+import Proyectos from '@/pages/Proyectos';
+
+// Función para verificar autenticación
+const checkAuth = async (): Promise<boolean> => {
+  try {
+    const response = await fetch('http://localhost:3000/api/auth/profile', {
+      method: 'GET',
+      credentials: 'include', // Importante para enviar cookies
+    });
+
+    return response.ok;
+  } catch (error) {
+    console.error('Error verificando autenticación:', error);
+    return false;
+  }
+};
 
 // --- Configuración de Rutas ---
 const rootRoute = createRootRoute({
   component: RootLayout,
 });
 
-// Ruta raíz "/" - renderiza Login
+// Ruta raíz "/" - redirige según autenticación
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  beforeLoad: () => {
-    // Si ya está autenticado, redirigir al dashboard
-    const token = localStorage.getItem('admin_auth_token');
-    if (token) {
+  beforeLoad: async () => {
+    const isAuthenticated = await checkAuth();
+    if (isAuthenticated) {
       throw redirect({ to: '/dashboard' });
+    } else {
+      throw redirect({ to: '/login' });
     }
   },
-  component: Login,
 });
 
-// Ruta de login - también renderiza Login
+// Ruta de login
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login',
-  beforeLoad: () => {
-    // Si ya está autenticado, redirigir al dashboard
-    const token = localStorage.getItem('admin_auth_token');
-    if (token) {
+  beforeLoad: async () => {
+    const isAuthenticated = await checkAuth();
+    if (isAuthenticated) {
       throw redirect({ to: '/dashboard' });
     }
   },
@@ -52,9 +67,9 @@ const loginRoute = createRoute({
 const protectedRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'protected',
-  beforeLoad: ({ location }) => {
-    const token = localStorage.getItem('admin_auth_token');
-    if (!token) {
+  beforeLoad: async ({ location }) => {
+    const isAuthenticated = await checkAuth();
+    if (!isAuthenticated) {
       throw redirect({
         to: '/login',
         search: { redirect: location.href },
@@ -71,12 +86,22 @@ const dashboardRoute = createRoute({
   component: Dashboard,
 });
 
+const proyectosRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: '/proyectos',
+  component: Proyectos,
+});
+
+
+
 // --- Árbol de rutas ---
 const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
   protectedRoute.addChildren([
     dashboardRoute,
+    proyectosRoute,
+    // Agrega más rutas protegidas aquí
   ]),
 ]);
 

@@ -72,19 +72,19 @@ const login = async (req, res) => {
       return res.status(400).json({ error: true, errors: errors.array() });
     }
 
-    const { email, password } = req.body;
+    const { carnet, password } = req.body;
 
     const pool = await getConnection();
 
     // Buscar administrador por email
     const result = await pool.request()
-      .input('email', sql.NVarChar, email)
+      .input('carnet', sql.NVarChar, carnet)
       .query(`
         SELECT a.idAdmin, a.nombreCompleto, a.email, a.telefono, a.carnet, 
                a.passwordHash, a.idRol, a.estado, r.nombreRol
         FROM administradores a
         INNER JOIN rolesAdmin r ON a.idRol = r.idRol
-        WHERE a.email = @email
+        WHERE a.carnet = @carnet
       `);
 
     if (result.recordset.length === 0) {
@@ -110,6 +110,7 @@ const login = async (req, res) => {
       { 
         idAdmin: admin.idAdmin, 
         email: admin.email,
+        carnet: admin.carnet,
         idRol: admin.idRol,
         nombreRol: admin.nombreRol
       },
@@ -117,11 +118,17 @@ const login = async (req, res) => {
       { expiresIn: '24h' }
     );
 
+    res.cookie('auth', token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: 'strict',
+      maxAge: 24 * 60 * 60 * 1000
+    });
+
     res.json({
       error: false,
       message: 'Login exitoso',
       data: {
-        token,
         admin: {
           idAdmin: admin.idAdmin,
           nombreCompleto: admin.nombreCompleto,
@@ -215,9 +222,24 @@ const changePassword = async (req, res) => {
   }
 };
 
+const logout = (req, res) => {
+  // Limpiar la cookie
+  res.clearCookie('auth', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict'
+  });
+  
+  res.json({ 
+    error: false, 
+    message: 'Logout exitoso' 
+  });
+};
+
 module.exports = {
   register,
   login,
   getProfile,
-  changePassword
+  changePassword,
+  logout
 };

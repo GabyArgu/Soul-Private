@@ -24,11 +24,6 @@ let pool = null;
 const getConnection = async () => {
   try {
     if (!pool) {
-      console.log('🔄 Intentando conectar a SQL Server...');
-      console.log(`   Server: ${config.server}`);
-      console.log(`   Database: ${config.database}`);
-      console.log(`   User: ${config.user}`);
-      
       pool = await sql.connect(config);
       console.log('✅ Conectado a SQL Server');
     }
