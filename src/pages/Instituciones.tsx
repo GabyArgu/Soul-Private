@@ -584,22 +584,22 @@ function InstitucionForm({
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                     {/* Nombre de la Institución */}
                     <FormField
                         control={form.control as any}
                         name="nombre"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Nombre </FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             {...field}
                                             readOnly={isVistaMode}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -611,16 +611,16 @@ function InstitucionForm({
                         control={form.control as any}
                         name="nombreContacto"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Nombre de Contacto</FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             {...field}
                                             readOnly={isVistaMode}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -632,17 +632,17 @@ function InstitucionForm({
                         control={form.control as any}
                         name="emailContacto"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Email de Contacto</FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             type="email"
                                             {...field}
                                             readOnly={isVistaMode}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -654,16 +654,16 @@ function InstitucionForm({
                         control={form.control as any}
                         name="telefonoContacto"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Teléfono de Contacto</FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             {...field}
                                             readOnly={isVistaMode}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -675,7 +675,7 @@ function InstitucionForm({
                         control={form.control as any}
                         name="idDepartamento"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Departamento</FormLabel>
                                 <Select
                                     onValueChange={field.onChange}
@@ -683,7 +683,7 @@ function InstitucionForm({
                                     disabled={isLoadingCatalogos || isVistaMode}
                                 >
                                     <FormControl>
-                                        <>
+                                        <span className="relative">
                                             <SelectTrigger className="w-full overflow-hidden">
                                                 <SelectValue placeholder={
                                                     isLoadingCatalogos
@@ -692,7 +692,7 @@ function InstitucionForm({
                                                 } />
                                             </SelectTrigger>
                                             <InputBorder />
-                                        </>
+                                        </span>
                                     </FormControl>
                                     <SelectContent>
                                         {departamentos.map((depto) => (
@@ -715,7 +715,7 @@ function InstitucionForm({
                         control={form.control as any}
                         name="idMunicipio"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Municipio</FormLabel>
                                 <Select
                                     onValueChange={field.onChange}
@@ -723,7 +723,7 @@ function InstitucionForm({
                                     disabled={!departamentoSeleccionado || isLoadingCatalogos || isVistaMode}
                                 >
                                     <FormControl>
-                                        <>
+                                        <span className="relative">
                                             <SelectTrigger>
                                                 <SelectValue placeholder={
                                                     !departamentoSeleccionado
@@ -732,7 +732,7 @@ function InstitucionForm({
                                                 } />
                                             </SelectTrigger>
                                             <InputBorder />
-                                        </>
+                                        </span>
                                     </FormControl>
                                     <SelectContent>
                                         {municipios.map((mun) => (

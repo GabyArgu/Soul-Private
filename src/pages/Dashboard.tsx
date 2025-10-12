@@ -10,7 +10,7 @@ import {
     ClockIcon
 } from '@heroicons/react/24/solid';
 import { useEffect, useState } from 'react';
-import { useAuth } from '@/hooks/useAuth'; 
+import { useAuth } from '@/hooks/useAuth';
 
 // Tipos de datos
 type StatsData = {
@@ -27,7 +27,7 @@ type StatsData = {
 export default function Dashboard() {
     const [stats, setStats] = useState<StatsData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const { user } = useAuth(); 
+    const { user } = useAuth();
 
     // Cargar datos del dashboard
     useEffect(() => {
@@ -127,6 +127,7 @@ export default function Dashboard() {
             description: `${stats?.proyectosActivos || 0} activos`,
             icon: DocumentTextIcon,
             color: "bg-[#3382B8]",
+            iconColor: "text-[#3382B8]",
             hoverColor: "hover:bg-[#4193CB]",
             textColor: "text-white",
             href: "/proyectos"
@@ -137,8 +138,9 @@ export default function Dashboard() {
             description: "Esperando aprobación",
             icon: ClockIcon,
             color: "bg-[#F1D057]",
+            iconColor: "text-[#F1D057]",
             hoverColor: "hover:bg-[#EACA54]",
-            textColor: "text-white",
+            textColor: "text-gray-900",
             href: "/proyectos-usuarios"
         },
         {
@@ -147,6 +149,7 @@ export default function Dashboard() {
             description: `${stats?.institucionesActivas || 0} activas`,
             icon: BuildingLibraryIcon,
             color: "bg-[#4193CB]",
+            iconColor: "text-[#4193CB]",
             hoverColor: "hover:bg-[#3382B8]",
             textColor: "text-white",
             href: "/instituciones"
@@ -157,8 +160,9 @@ export default function Dashboard() {
             description: "Usuarios del sistema",
             icon: UsersIcon,
             color: "bg-[#9BCDD3]",
+            iconColor: "text-[#9BCDD3]",
             hoverColor: "hover:bg-[#B4D7DB]",
-            textColor: "text-white",
+            textColor: "text-gray-900",
             href: "/administradores"
         }
     ];
@@ -213,23 +217,25 @@ export default function Dashboard() {
             {/* Stats Grid - Mejorado */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {statsCards.map((stat, index) => (
-                    <Card key={index} className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-                        <CardHeader className={`${stat.color} py-4 pb-1 pt-4 rounded-t-lg`}>
+                    <Card key={index} className={`${stat.textColor} bg-transparent shadow-none border-none hover:shadow-md transition-shadow p-0 gap-0`}>
+                        <CardHeader className="p-0 rounded-t-md gap-0">
                             <div className="flex items-center justify-between">
-                                <CardTitle className="text-lg font-semibold text-white">
+                                <CardTitle className={`${stat.color} text-lg font-semibold px-6 pt-1 rounded-t-md relative`}>
                                     {stat.title}
+                                    <div className={`${stat.color}  absolute bottom-0 -right-2 w-2 h-2`}></div>
+                                    <div className="absolute bottom-0 -right-4 w-4 h-4 bg-background rounded-full"></div>
                                 </CardTitle>
-                                <stat.icon className="h-6 w-6 text-white opacity-90" />
+                                <stat.icon className={`${stat.iconColor} h-7 w-11 px-2 p-0.5 rounded-t-md`} />
                             </div>
                         </CardHeader>
-                        <CardContent className="py-4 pb-3 pt-0">
-                            <div className="text-3xl font-bold text-gray-900 mb-1">{stat.value}</div>
-                            <p className="text-sm text-gray-600 mb-3">
+                        <CardContent className={`${stat.color} py-4 rounded-b-md rounded-tr-md`}>
+                            <div className="text-3xl font-bold mb-1">{stat.value}</div>
+                            <p className="text-sm mb-3">
                                 {stat.description}
                             </p>
                             <Button
                                 size="sm"
-                                className={`w-full ${stat.color} ${stat.hoverColor} text-white`}
+                                className={`w-full bg-white ${stat.hoverColor} text-secondary`}
                                 onClick={() => window.location.href = stat.href}
                             >
                                 Ver más
@@ -243,7 +249,7 @@ export default function Dashboard() {
             {/* Main Content Grid */}
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
                 {/* Proyectos Recientes */}
-                <Card className="col-span-4 border border-gray-200">
+                <Card className="col-span-4 border border-gray-200 p-0">
                     <CardHeader className="bg-[#9BCDD3] text-white rounded-t-lg p-4">
                         <CardTitle className="flex items-center text-lg">
                             <DocumentTextIcon className="mr-2 h-5 w-5" />
@@ -295,7 +301,7 @@ export default function Dashboard() {
                 </Card>
 
                 {/* Instituciones Recientes */}
-                <Card className="col-span-3 border border-gray-200">
+                <Card className="col-span-3 border border-gray-200 p-0 h-fit">
                     <CardHeader className="bg-[#4193CB] text-white rounded-t-lg p-4">
                         <CardTitle className="flex items-center text-lg">
                             <BuildingLibraryIcon className="mr-2 h-5 w-5" />

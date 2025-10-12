@@ -340,8 +340,10 @@ import InputBorder from "@/components/ui/input-border"
 import { z } from 'zod'
 
 // Función para obtener la fecha de hoy en formato YYYY-MM-DD
-const getTodayDate = () => {
-    return new Date().toISOString().split('T')[0];
+const getTomorrowDate = () => {
+    const date = new Date();
+    date.setDate(date.getDate() + 1);
+    return date.toISOString().split('T')[0];
 }
 
 const proyectoSchema = z.object({
@@ -358,7 +360,7 @@ const proyectoSchema = z.object({
 }).refine((data) => {
     // Validación: fechaAplicacion debe ser mayor a la fecha actual
     if (data.fechaAplicacion) {
-        return new Date(data.fechaAplicacion) > new Date(getTodayDate());
+        return new Date(data.fechaAplicacion) >= new Date(getTomorrowDate());
     }
     return true;
 }, {
@@ -545,22 +547,22 @@ function ProyectoForm({
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
                     {/* Nombre del Proyecto */}
                     <FormField
                         control={form.control as any}
                         name="nombre"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Nombre *</FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             {...field}
                                             readOnly={isVistaMode}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -572,17 +574,17 @@ function ProyectoForm({
                         control={form.control as any}
                         name="descripcion"
                         render={({ field }) => (
-                            <FormItem className="flex flex-col row-span-2 relative">
+                            <FormItem className="flex flex-col row-span-2">
                                 <FormLabel>Descripción</FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative h-full">
                                         <Textarea
                                             className="resize-none !h-full"
                                             {...field}
                                             readOnly={isVistaMode}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -593,7 +595,7 @@ function ProyectoForm({
                         control={form.control as any}
                         name="idInstitucion"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Institución *</FormLabel>
                                 <Select
                                     onValueChange={field.onChange}
@@ -601,7 +603,7 @@ function ProyectoForm({
                                     disabled={isLoadingCatalogos || isVistaMode}
                                 >
                                     <FormControl>
-                                        <>
+                                        <span className="relative">
                                             <SelectTrigger className="w-full overflow-hidden">
                                                 <SelectValue placeholder={
                                                     isLoadingCatalogos
@@ -610,7 +612,7 @@ function ProyectoForm({
                                                 } />
                                             </SelectTrigger>
                                             <InputBorder />
-                                        </>
+                                        </span>
                                     </FormControl>
                                     <SelectContent>
                                         {instituciones.map((inst) => (
@@ -633,17 +635,17 @@ function ProyectoForm({
                         control={form.control as any}
                         name="capacidad"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Capacidad *</FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             type="number"
                                             {...field}
                                             readOnly={isVistaMode}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -655,17 +657,17 @@ function ProyectoForm({
                         control={form.control as any}
                         name="horasServicio"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Horas *</FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             type="number"
                                             {...field}
                                             readOnly={isVistaMode}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -677,18 +679,18 @@ function ProyectoForm({
                         control={form.control as any}
                         name="fechaAplicacion"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Fecha de Aplicación</FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             type="date"
                                             {...field}
                                             readOnly={isVistaMode}
-                                            min={getTodayDate()}
+                                            min={getTomorrowDate()}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -700,10 +702,10 @@ function ProyectoForm({
                         control={form.control as any}
                         name="fechaInicio"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Fecha de Inicio</FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             type="date"
                                             {...field}
@@ -712,7 +714,7 @@ function ProyectoForm({
                                             min={fechaAplicacion ? new Date(new Date(fechaAplicacion).getTime() + 86400000).toISOString().split('T')[0] : undefined}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -724,10 +726,10 @@ function ProyectoForm({
                         control={form.control as any}
                         name="fechaFin"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Fecha de Fin</FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             type="date"
                                             {...field}
@@ -736,7 +738,7 @@ function ProyectoForm({
                                             min={fechaInicio || undefined}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -748,7 +750,7 @@ function ProyectoForm({
                         control={form.control as any}
                         name="idModalidad"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Modalidad</FormLabel>
                                 <Select
                                     onValueChange={field.onChange}
@@ -756,7 +758,7 @@ function ProyectoForm({
                                     disabled={isLoadingCatalogos || isVistaMode}
                                 >
                                     <FormControl>
-                                        <>
+                                        <span className="relative">
                                             <SelectTrigger>
                                                 <SelectValue placeholder={
                                                     isLoadingCatalogos
@@ -765,7 +767,7 @@ function ProyectoForm({
                                                 } />
                                             </SelectTrigger>
                                             <InputBorder />
-                                        </>
+                                        </span>
                                     </FormControl>
                                     <SelectContent>
                                         {modalidades.map((mod) => (

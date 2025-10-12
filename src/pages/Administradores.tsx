@@ -646,16 +646,16 @@ function AdministradorForm({
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                     {/* Nombre Completo */}
                     <FormField
                         control={form.control as any}
                         name="nombreCompleto"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Nombre Completo </FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             {...field}
                                             readOnly={isVistaMode}
@@ -663,7 +663,7 @@ function AdministradorForm({
                                             disabled={esUsuarioActual && modo === 'editar'}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -675,10 +675,10 @@ function AdministradorForm({
                         control={form.control as any}
                         name="email"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Email </FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             type="email"
                                             {...field}
@@ -687,7 +687,7 @@ function AdministradorForm({
                                             disabled={esUsuarioActual && modo === 'editar'}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -699,10 +699,10 @@ function AdministradorForm({
                         control={form.control as any}
                         name="telefono"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Teléfono</FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             {...field}
                                             readOnly={isVistaMode}
@@ -716,7 +716,7 @@ function AdministradorForm({
                                             disabled={esUsuarioActual && modo === 'editar'}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -728,10 +728,10 @@ function AdministradorForm({
                         control={form.control as any}
                         name="carnet"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Carnet</FormLabel>
                                 <FormControl>
-                                    <>
+                                    <span className="relative">
                                         <Input
                                             {...field}
                                             readOnly={isVistaMode}
@@ -746,7 +746,7 @@ function AdministradorForm({
                                             disabled={esUsuarioActual && modo === 'editar'}
                                         />
                                         <InputBorder />
-                                    </>
+                                    </span>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -759,13 +759,13 @@ function AdministradorForm({
                             control={form.control as any}
                             name="password"
                             render={({ field }) => (
-                                <FormItem className="relative">
+                                <FormItem>
                                     <FormLabel>
                                         Contraseña {isCrearMode ? '*' : ''}
                                         {!isCrearMode && <span className="text-sm text-gray-500 ml-1"></span>}
                                     </FormLabel>
                                     <FormControl>
-                                        <>
+                                        <span className="relative">
                                             <Input
                                                 type="password"
                                                 {...field}
@@ -773,7 +773,7 @@ function AdministradorForm({
                                                 disabled={esUsuarioActual && modo === 'editar'}
                                             />
                                             <InputBorder />
-                                        </>
+                                        </span>
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -786,7 +786,7 @@ function AdministradorForm({
                         control={form.control as any}
                         name="idRol"
                         render={({ field }) => (
-                            <FormItem className="relative">
+                            <FormItem>
                                 <FormLabel>Rol </FormLabel>
                                 <Select
                                     onValueChange={field.onChange}
@@ -794,7 +794,7 @@ function AdministradorForm({
                                     disabled={isLoadingCatalogos || isVistaMode || (esUsuarioActual && modo === 'editar')}
                                 >
                                     <FormControl>
-                                        <>
+                                        <span className="relative">
                                             <SelectTrigger className="w-full overflow-hidden">
                                                 <SelectValue placeholder={
                                                     isLoadingCatalogos
@@ -803,7 +803,7 @@ function AdministradorForm({
                                                 } />
                                             </SelectTrigger>
                                             <InputBorder />
-                                        </>
+                                        </span>
                                     </FormControl>
                                     <SelectContent>
                                         {roles.map((rol) => (

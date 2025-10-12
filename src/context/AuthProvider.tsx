@@ -16,12 +16,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(true);
       try {
         const response = await fetch('http://localhost:3000/api/auth/profile', {
-          credentials: 'include' // Envía cookies automáticamente
+          credentials: 'include'
         });
 
         if (response.ok) {
           const data = await response.json();
-          setUser(data.data.admin);
+          setUser(data.data);
           setIsAuthenticated(true);
         }
       } catch (error) {
