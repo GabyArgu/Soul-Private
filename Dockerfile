@@ -1,0 +1,29 @@
+FROM node:18-alpine AS build
+
+WORKDIR /app
+
+# Copiar archivos de dependencias
+COPY package*.json ./
+
+# Instalar dependencias
+RUN npm install
+
+# Copiar el resto del código
+COPY . .
+
+# Construir la aplicación
+RUN npm run build
+
+# Etapa 2: Producción con nginx
+FROM nginx:alpine
+
+# Copiar los archivos build desde la etapa anterior
+COPY --from=build /app/dist /usr/share/nginx/html
+
+# Copiar configuración personalizada de nginx (opcional)
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Exponer el puerto 80
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
