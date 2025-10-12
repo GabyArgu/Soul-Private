@@ -35,13 +35,15 @@ interface DataTableProps<TData, TValue> {
   data: TData[]
   searchPlaceholder?: string
   onAgregar?: () => void
+  hideAgregar?: boolean // <- Nueva prop
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
   searchPlaceholder = "Buscar...",
-  onAgregar
+  onAgregar,
+  hideAgregar = false // <- Valor por defecto
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -88,9 +90,13 @@ export function DataTable<TData, TValue>({
           />
         </div>
 
-        <Button variant="secondary" onClick={onAgregar} >
-          <PlusIcon /> Agregar
-        </Button>
+        {/* Botón Agregar - Solo se muestra si no está oculto y existe la función onAgregar */}
+        {!hideAgregar && onAgregar && (
+          <Button variant="secondary" onClick={onAgregar}>
+            <PlusIcon className="h-4 w-4 mr-2" />
+            Agregar
+          </Button>
+        )}
       </div>
 
       {/* Información de resultados */}

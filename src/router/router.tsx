@@ -15,13 +15,16 @@ import { ProtectedLayout } from '@/layouts/ProtectedLayout';
 import Login from '@/pages/Login';
 import Dashboard from '@/pages/Dashboard';
 import Proyectos from '@/pages/Proyectos';
+import ProyectosUsuarios from '@/pages/ProyectosUsuarios';
+import Instituciones from '@/pages/Instituciones'; 
+import Administradores from '@/pages/Administradores';
 
 // Función para verificar autenticación
 const checkAuth = async (): Promise<boolean> => {
   try {
     const response = await fetch('http://localhost:3000/api/auth/profile', {
       method: 'GET',
-      credentials: 'include', // Importante para enviar cookies
+      credentials: 'include',
     });
 
     return response.ok;
@@ -92,7 +95,24 @@ const proyectosRoute = createRoute({
   component: Proyectos,
 });
 
+const proyectosUsuariosRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: '/proyectos-usuarios',
+  component: ProyectosUsuarios,
+});
 
+// Nueva ruta para instituciones
+const institucionesRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: '/instituciones',
+  component: Instituciones,
+});
+
+const administradoresRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: '/administradores',
+  component: Administradores,
+});
 
 // --- Árbol de rutas ---
 const routeTree = rootRoute.addChildren([
@@ -101,7 +121,9 @@ const routeTree = rootRoute.addChildren([
   protectedRoute.addChildren([
     dashboardRoute,
     proyectosRoute,
-    // Agrega más rutas protegidas aquí
+    proyectosUsuariosRoute,
+    institucionesRoute, 
+    administradoresRoute
   ]),
 ]);
 

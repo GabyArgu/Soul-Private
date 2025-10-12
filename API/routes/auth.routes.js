@@ -1,3 +1,4 @@
+// routes/auth.routes.js
 const express = require('express');
 const router = express.Router();
 const { body } = require('express-validator');
@@ -12,7 +13,8 @@ router.post('/register',
     body('password').isLength({ min: 8 }).withMessage('La contraseña debe tener al menos 8 caracteres'),
     body('telefono').optional().trim(),
     body('carnet').optional().trim(),
-    body('idRol').isInt({ min: 1 }).withMessage('Rol inválido')
+    body('idRol').isInt({ min: 1 }).withMessage('Rol inválido'),
+    body('estado').optional().isBoolean().withMessage('Estado debe ser booleano') // <- Agregar esta línea
   ],
   authController.register
 );

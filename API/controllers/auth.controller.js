@@ -1,3 +1,4 @@
+// controllers/auth.controller.js
 const { validationResult } = require('express-validator');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -10,8 +11,8 @@ const register = async (req, res) => {
       return res.status(400).json({ error: true, errors: errors.array() });
     }
 
-    const { nombreCompleto, email, password, telefono, carnet, idRol } = req.body;
-
+    const { nombreCompleto, email, password, telefono, carnet, idRol, estado } = req.body;
+    console.log('📥 Datos recibidos en register:', { nombreCompleto, email, telefono, carnet, idRol, estado });
     const pool = await getConnection();
 
     // Verificar si el email ya existe
@@ -46,10 +47,11 @@ const register = async (req, res) => {
       .input('carnet', sql.NVarChar, carnet || null)
       .input('passwordHash', sql.VarBinary, Buffer.from(hashedPassword))
       .input('idRol', sql.TinyInt, idRol)
+      .input('estado', sql.Bit, estado !== undefined ? estado : true) 
       .query(`
-        INSERT INTO administradores (nombreCompleto, email, telefono, carnet, passwordHash, idRol)
-        OUTPUT INSERTED.idAdmin, INSERTED.nombreCompleto, INSERTED.email, INSERTED.idRol
-        VALUES (@nombreCompleto, @email, @telefono, @carnet, @passwordHash, @idRol)
+        INSERT INTO administradores (nombreCompleto, email, telefono, carnet, passwordHash, idRol, estado)
+        OUTPUT INSERTED.idAdmin, INSERTED.nombreCompleto, INSERTED.email, INSERTED.telefono, INSERTED.carnet, INSERTED.idRol, INSERTED.estado
+        VALUES (@nombreCompleto, @email, @telefono, @carnet, @passwordHash, @idRol, @estado)
       `);
 
     const newAdmin = result.recordset[0];

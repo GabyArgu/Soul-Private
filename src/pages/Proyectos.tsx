@@ -15,18 +15,21 @@ type Proyecto = {
     horasServicio: number
     fechaInicio: string
     fechaFin: string
+    fechaAplicacion: string
     idModalidad: string
     estado: boolean
 }
 
-export function ProyectosPage() {
+export default function ProyectosPage() {
     const [proyectos, setProyectos] = useState<Proyecto[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [proyectoEditando, setProyectoEditando] = useState<Proyecto | null>(null);
+    const [proyectoEliminar, setProyectoEliminar] = useState<Proyecto | null>(null);
     const [modo, setModo] = useState<'crear' | 'editar' | 'vista'>('crear');
 
-    const columnas:ColumnDef<Proyecto>[] = [
+    const columnas: ColumnDef<Proyecto>[] = [
         {
             accessorKey: "idProyecto",
             header: ({ column }) => {
@@ -102,7 +105,7 @@ export function ProyectosPage() {
                     <div className="flex justify-center">
                         <Badge
                             variant={estado ? "default" : "secondary"}
-                            className={estado ? "bg-secondary text-white" : "bg-red-500 text-gray-800 hover:bg-gray-100"}
+                            className={estado ? "bg-secondary text-white hover:bg-[#4193CB]" : "bg-[#9BCDD3] text-white hover:bg-[#B4D7DB]"}
                         >
                             {estado ? "Activo" : "Inactivo"}
                         </Badge>
@@ -153,7 +156,7 @@ export function ProyectosPage() {
     const fetchProyectos = async () => {
         try {
             setIsLoading(true);
-            const response = await fetch('http://localhost:3000/api/proyectos', {
+            const response = await fetch('http://localhost:3000/api/proyectos?tipo=admin', {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -212,9 +215,16 @@ export function ProyectosPage() {
         setProyectoEditando(null);
     }
 
-    const handleEliminarClick = async (proyecto: Proyecto) => {
+    const handleEliminarClick = (proyecto: Proyecto) => {
+        setProyectoEliminar(proyecto);
+        setIsDeleteModalOpen(true);
+    }
+
+    const confirmarEliminar = async () => {
+        if (!proyectoEliminar) return;
+
         try {
-            const response = await fetch(`http://localhost:3000/api/proyectos/${proyecto.idProyecto}`, {
+            const response = await fetch(`http://localhost:3000/api/proyectos/${proyectoEliminar.idProyecto}`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
@@ -226,11 +236,19 @@ export function ProyectosPage() {
                 throw new Error(`Error ${response.status}: ${response.statusText}`)
             }
 
-            //const result = await response.json()
+            toast.success('Proyecto eliminado correctamente');
+            setIsDeleteModalOpen(false);
+            setProyectoEliminar(null);
             fetchProyectos(); // Recargar la lista
         } catch (error) {
-            console.error('Error eliminando proyecto:', error)
+            console.error('Error eliminando proyecto:', error);
+            toast.error('Error al eliminar el proyecto');
         }
+    }
+
+    const cancelarEliminar = () => {
+        setIsDeleteModalOpen(false);
+        setProyectoEliminar(null);
     }
 
     return (
@@ -266,6 +284,44 @@ export function ProyectosPage() {
                     />
                 </DialogContent>
             </Dialog>
+
+            {/* Modal de confirmación para eliminar */}
+            <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+                <DialogContent className="max-w-md">
+                    <DialogHeader>
+                        <DialogTitle className="text-2xl text-muted-foreground font-bold text-center">
+                            Confirmar Eliminación
+                        </DialogTitle>
+                    </DialogHeader>
+                    <div className="py-2">
+                        <p className="text-center text-gray-700 mb-0">
+                            ¿Estás seguro que quieres eliminar el proyecto?
+                        </p>
+                        <p className="text-center text-gray-600 text-sm mb-1">
+                            <strong>{proyectoEliminar?.nombre}</strong>
+                        </p>
+
+                    </div>
+                    <div className="flex justify-center space-x-4 pt-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={cancelarEliminar}
+                            className="bg-[#F1D057]  text-white hover:bg-[#EACA54] "
+                        >
+                            Cancelar
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            onClick={confirmarEliminar}
+                            className="bg-[#3382B8]  hover:bg-[#4193CB] text-white"
+                        >
+                            Eliminar
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     )
 }
@@ -283,16 +339,49 @@ import toast from "react-hot-toast"
 import InputBorder from "@/components/ui/input-border"
 import { z } from 'zod'
 
+// Función para obtener la fecha de hoy en formato YYYY-MM-DD
+const getTodayDate = () => {
+    return new Date().toISOString().split('T')[0];
+}
+
 const proyectoSchema = z.object({
-  nombre: z.string().min(1, 'El nombre es requerido').max(200, 'El nombre no puede tener más de 200 caracteres'),
-  descripcion: z.string().max(1000, 'La descripción no puede tener más de 1000 caracteres').optional(),
-  idInstitucion: z.string().min(1, 'La institución es requerida'),
-  capacidad: z.coerce.number().min(1, 'La capacidad debe ser mayor a 0'),
-  horasServicio: z.coerce.number().min(1, 'Las horas de servicio deben ser mayor a 0'),
-  fechaInicio: z.string().optional(),
-  fechaFin: z.string().optional(),
-  idModalidad: z.string().optional(),
-  estado: z.boolean().default(true)
+    nombre: z.string().min(1, 'El nombre es requerido').max(200, 'El nombre no puede tener más de 200 caracteres'),
+    descripcion: z.string().max(1000, 'La descripción no puede tener más de 1000 caracteres').optional(),
+    idInstitucion: z.string().min(1, 'La institución es requerida'),
+    capacidad: z.coerce.number().min(1, 'La capacidad debe ser mayor a 0'),
+    horasServicio: z.coerce.number().min(1, 'Las horas de servicio deben ser mayor a 0'),
+    fechaInicio: z.string().optional(),
+    fechaFin: z.string().optional(),
+    fechaAplicacion: z.string().optional(),
+    idModalidad: z.string().optional(),
+    estado: z.boolean().default(true)
+}).refine((data) => {
+    // Validación: fechaAplicacion debe ser mayor a la fecha actual
+    if (data.fechaAplicacion) {
+        return new Date(data.fechaAplicacion) > new Date(getTodayDate());
+    }
+    return true;
+}, {
+    message: "La fecha de aplicación debe ser mayor a la fecha actual",
+    path: ["fechaAplicacion"]
+}).refine((data) => {
+    // Validación: fechaInicio debe ser mayor a fechaAplicacion
+    if (data.fechaAplicacion && data.fechaInicio) {
+        return new Date(data.fechaInicio) > new Date(data.fechaAplicacion);
+    }
+    return true;
+}, {
+    message: "La fecha de inicio debe ser mayor a la fecha de aplicación",
+    path: ["fechaInicio"]
+}).refine((data) => {
+    // Validación: fechaFin debe ser mayor o igual a fechaInicio
+    if (data.fechaInicio && data.fechaFin) {
+        return new Date(data.fechaFin) >= new Date(data.fechaInicio);
+    }
+    return true;
+}, {
+    message: "La fecha de fin debe ser mayor o igual a la fecha de inicio",
+    path: ["fechaFin"]
 })
 
 type ProyectoFormData = z.infer<typeof proyectoSchema>
@@ -327,7 +416,7 @@ function ProyectoForm({
     const isVistaMode = modo === 'vista'
 
     const form = useForm<ProyectoFormData>({
-        resolver: zodResolver(proyectoSchema),
+        resolver: zodResolver(proyectoSchema as any),
         defaultValues: {
             nombre: "",
             descripcion: "",
@@ -336,13 +425,15 @@ function ProyectoForm({
             horasServicio: 0,
             fechaInicio: "",
             fechaFin: "",
+            fechaAplicacion: "",
             idModalidad: "",
             estado: true
         }
     })
 
     const { isSubmitting } = form.formState
-
+    const fechaAplicacion = form.watch('fechaAplicacion')
+    const fechaInicio = form.watch('fechaInicio')
     // Cargar catálogos al montar el componente
     useEffect(() => {
         const cargarCatalogos = async () => {
@@ -390,6 +481,7 @@ function ProyectoForm({
                 horasServicio: proyectoEditar.horasServicio || 0,
                 fechaInicio: proyectoEditar.fechaInicio.split('T')[0] || "",
                 fechaFin: proyectoEditar.fechaFin.split('T')[0] || "",
+                fechaAplicacion: proyectoEditar.fechaAplicacion?.split('T')[0] || "",
                 idModalidad: proyectoEditar.idModalidad?.toString() || "",
                 estado: proyectoEditar.estado ?? true
             })
@@ -402,6 +494,7 @@ function ProyectoForm({
                 horasServicio: 0,
                 fechaInicio: "",
                 fechaFin: "",
+                fechaAplicacion: "",
                 idModalidad: "",
                 estado: true
             })
@@ -418,13 +511,18 @@ function ProyectoForm({
 
             const method = modo === 'crear' ? 'POST' : 'PUT'
 
+            // Para crear, forzamos el estado a true
+            const datosEnviar = modo === 'crear'
+                ? { ...data, estado: true }
+                : data
+
             const response = await fetch(url, {
                 method,
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 credentials: 'include',
-                body: JSON.stringify(data)
+                body: JSON.stringify(datosEnviar)
             })
 
             if (!response.ok) {
@@ -435,7 +533,7 @@ function ProyectoForm({
             onSuccess(resultado.data || resultado)
             toast.success(`Proyecto ${modo === 'crear' ? 'creado' : 'actualizado'} correctamente`)
         } catch (error) {
-            toast.error(error.message || 'Ha ocurrido un error')
+            toast.error(error instanceof Error ? error.message : 'Error al crear el proyecto')
             console.error(`Error ${modo === 'crear' ? 'creando' : 'actualizando'} proyecto:`, error)
         }
     }
@@ -446,11 +544,11 @@ function ProyectoForm({
 
     return (
         <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Nombre del Proyecto */}
                     <FormField
-                        control={form.control}
+                        control={form.control as any}
                         name="nombre"
                         render={({ field }) => (
                             <FormItem className="relative">
@@ -471,7 +569,7 @@ function ProyectoForm({
 
                     {/* Descripción */}
                     <FormField
-                        control={form.control}
+                        control={form.control as any}
                         name="descripcion"
                         render={({ field }) => (
                             <FormItem className="flex flex-col row-span-2 relative">
@@ -492,7 +590,7 @@ function ProyectoForm({
                     />
                     {/* Institución */}
                     <FormField
-                        control={form.control}
+                        control={form.control as any}
                         name="idInstitucion"
                         render={({ field }) => (
                             <FormItem className="relative">
@@ -532,7 +630,7 @@ function ProyectoForm({
 
                     {/* Capacidad */}
                     <FormField
-                        control={form.control}
+                        control={form.control as any}
                         name="capacidad"
                         render={({ field }) => (
                             <FormItem className="relative">
@@ -554,7 +652,7 @@ function ProyectoForm({
 
                     {/* Horas */}
                     <FormField
-                        control={form.control}
+                        control={form.control as any}
                         name="horasServicio"
                         render={({ field }) => (
                             <FormItem className="relative">
@@ -574,9 +672,32 @@ function ProyectoForm({
                         )}
                     />
 
+                    {/* Fecha de Aplicación */}
+                    <FormField
+                        control={form.control as any}
+                        name="fechaAplicacion"
+                        render={({ field }) => (
+                            <FormItem className="relative">
+                                <FormLabel>Fecha de Aplicación</FormLabel>
+                                <FormControl>
+                                    <>
+                                        <Input
+                                            type="date"
+                                            {...field}
+                                            readOnly={isVistaMode}
+                                            min={getTodayDate()}
+                                        />
+                                        <InputBorder />
+                                    </>
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+
                     {/* Fecha de Inicio */}
                     <FormField
-                        control={form.control}
+                        control={form.control as any}
                         name="fechaInicio"
                         render={({ field }) => (
                             <FormItem className="relative">
@@ -587,6 +708,8 @@ function ProyectoForm({
                                             type="date"
                                             {...field}
                                             readOnly={isVistaMode}
+                                            disabled={!fechaAplicacion}
+                                            min={fechaAplicacion ? new Date(new Date(fechaAplicacion).getTime() + 86400000).toISOString().split('T')[0] : undefined}
                                         />
                                         <InputBorder />
                                     </>
@@ -598,7 +721,7 @@ function ProyectoForm({
 
                     {/* Fecha de Fin */}
                     <FormField
-                        control={form.control}
+                        control={form.control as any}
                         name="fechaFin"
                         render={({ field }) => (
                             <FormItem className="relative">
@@ -609,6 +732,8 @@ function ProyectoForm({
                                             type="date"
                                             {...field}
                                             readOnly={isVistaMode}
+                                            disabled={!fechaInicio}
+                                            min={fechaInicio || undefined}
                                         />
                                         <InputBorder />
                                     </>
@@ -620,7 +745,7 @@ function ProyectoForm({
 
                     {/* Modalidad */}
                     <FormField
-                        control={form.control}
+                        control={form.control as any}
                         name="idModalidad"
                         render={({ field }) => (
                             <FormItem className="relative">
@@ -660,32 +785,34 @@ function ProyectoForm({
                 </div>
 
                 {/* Estado */}
-                <FormField
-                    control={form.control}
-                    name="estado"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                            <div className="space-y-0.5">
-                                <FormLabel className="text-base">
-                                    Estado del Proyecto
-                                </FormLabel>
-                                <FormDescription>
-                                    {isVistaMode
-                                        ? `El proyecto está ${field.value ? 'activo' : 'inactivo'}`
-                                        : 'Activa o desactiva el proyecto en el sistema'
-                                    }
-                                </FormDescription>
-                            </div>
-                            <FormControl>
-                                <Switch
-                                    checked={field.value}
-                                    onCheckedChange={field.onChange}
-                                    disabled={isVistaMode}
-                                />
-                            </FormControl>
-                        </FormItem>
-                    )}
-                />
+                {(modo === 'editar' || modo === 'vista') && (
+                    <FormField
+                        control={form.control as any}
+                        name="estado"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                                <div className="space-y-0.5">
+                                    <FormLabel className="text-base">
+                                        Estado del Proyecto
+                                    </FormLabel>
+                                    <FormDescription>
+                                        {isVistaMode
+                                            ? `El proyecto está ${field.value ? 'activo' : 'inactivo'}`
+                                            : 'Activa o desactiva el proyecto en el sistema'
+                                        }
+                                    </FormDescription>
+                                </div>
+                                <FormControl>
+                                    <Switch
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                        disabled={isVistaMode}
+                                    />
+                                </FormControl>
+                            </FormItem>
+                        )}
+                    />
+                )}
 
                 <div className="flex justify-end space-x-2 pt-4">
                     <Button

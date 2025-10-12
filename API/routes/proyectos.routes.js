@@ -26,6 +26,7 @@ router.post('/',
     body('horasServicio').isInt({ min: 1 }).withMessage('Las horas de servicio deben ser mayores a 0'),
     body('fechaInicio').optional().isISO8601().withMessage('Fecha de inicio inválida'),
     body('fechaFin').optional().isISO8601().withMessage('Fecha de fin inválida'),
+    body('fechaAplicacion').optional().isISO8601().withMessage('Fecha de aplicación inválida'),
     body('idModalidad').optional().isInt().withMessage('Modalidad inválida'),
     body('carreras').optional().isArray().withMessage('Carreras debe ser un array'),
     body('habilidades').optional().isArray().withMessage('Habilidades debe ser un array'),
@@ -41,10 +42,14 @@ router.put('/:id',
     body('capacidad').optional().isInt({ min: 1 }).withMessage('La capacidad debe ser mayor a 0'),
     body('horasServicio').optional().isInt({ min: 1 }).withMessage('Las horas de servicio deben ser mayores a 0'),
     body('fechaInicio').optional().isISO8601().withMessage('Fecha de inicio inválida'),
-    body('fechaFin').optional().isISO8601().withMessage('Fecha de fin inválida')
+    body('fechaFin').optional().isISO8601().withMessage('Fecha de fin inválida'),
+    body('fechaAplicacion').optional().isISO8601().withMessage('Fecha de aplicación inválida')
   ],
   proyectosController.update
 );
+
+// Aprobar proyecto (nueva ruta)
+router.patch('/:id/aprobar', proyectosController.aprobarProyecto);
 
 // Activar/Desactivar proyecto
 router.patch('/:id/estado', proyectosController.toggleEstado);

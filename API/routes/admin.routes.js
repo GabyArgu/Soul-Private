@@ -1,3 +1,4 @@
+// routes/admin.routes.js
 const express = require('express');
 const router = express.Router();
 const { body } = require('express-validator');
@@ -19,7 +20,9 @@ router.put('/:id',
     body('nombreCompleto').optional().trim().notEmpty().withMessage('El nombre no puede estar vacío'),
     body('email').optional().isEmail().withMessage('Email inválido'),
     body('telefono').optional().trim(),
-    body('carnet').optional().trim()
+    body('carnet').optional().trim(),
+    body('password').optional().isLength({ min: 8 }).withMessage('La contraseña debe tener al menos 8 caracteres'),
+    body('estado').optional().isBoolean().withMessage('Estado debe ser booleano')
   ],
   adminController.update
 );

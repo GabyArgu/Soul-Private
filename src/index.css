@@ -54,6 +54,31 @@
   --table-primary: #EEF5FB;
 }
 
+/* Para navegadores WebKit (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+  width: 10px !important;
+}
+
+::-webkit-scrollbar-track {
+  background: #EEF5FB;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #B4D7DB;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9bc7cc;
+}
+
+/* Para Firefox */
+* {
+  scrollbar-width:unset;
+  scrollbar-color: #B4D7DB #EEF5FB;
+}
+
 body {
   min-height: 100vh;
 }

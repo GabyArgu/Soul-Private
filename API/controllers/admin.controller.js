@@ -1,3 +1,4 @@
+// controllers/admin.controller.js
 const { validationResult } = require('express-validator');
 const { getConnection, sql } = require('../config/database');
 
@@ -61,7 +62,12 @@ const update = async (req, res) => {
     }
 
     const { id } = req.params;
-    const { nombreCompleto, email, telefono, carnet } = req.body;
+    const { nombreCompleto, email, telefono, carnet, estado, password } = req.body; // <- Agregar estado y password
+
+    console.log('🔍 === BACKEND UPDATE ADMINISTRADOR ===');
+    console.log('ID:', id);
+    console.log('Body recibido:', req.body);
+    console.log('Estado recibido:', estado, 'Tipo:', typeof estado);
 
     // Verificar que el admin solo pueda editar su propio perfil o que sea super admin
     if (req.admin.idAdmin !== parseInt(id) && req.admin.idRol !== 1) {
@@ -123,6 +129,19 @@ const update = async (req, res) => {
       updateFields.push('carnet = @carnet');
       request.input('carnet', sql.NVarChar, carnet || null);
     }
+    // AGREGAR ESTADO A LOS CAMPOS ACTUALIZABLES
+    if (estado !== undefined) {
+      updateFields.push('estado = @estado');
+      request.input('estado', sql.Bit, estado);
+    }
+    // AGREGAR PASSWORD SI SE PROPORCIONA
+    if (password && password.trim() !== '') {
+      const bcrypt = require('bcryptjs');
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(password, salt);
+      updateFields.push('passwordHash = @passwordHash');
+      request.input('passwordHash', sql.VarBinary, Buffer.from(hashedPassword));
+    }
 
     if (updateFields.length === 0) {
       return res.status(400).json({ error: true, message: 'No hay campos para actualizar' });
@@ -130,15 +149,21 @@ const update = async (req, res) => {
 
     updateFields.push('fechaActualizado = SYSUTCDATETIME()');
 
-    await request.query(`
+    console.log('📝 Campos a actualizar:', updateFields);
+
+    const updateResult = await request.query(`
       UPDATE administradores 
       SET ${updateFields.join(', ')}
+      OUTPUT INSERTED.*
       WHERE idAdmin = @idAdmin
     `);
 
+    console.log('✅ Administrador actualizado:', updateResult.recordset[0]);
+
     res.json({
       error: false,
-      message: 'Administrador actualizado exitosamente'
+      message: 'Administrador actualizado',
+      data: updateResult.recordset[0]
     });
   } catch (err) {
     console.error('Error en update:', err);
