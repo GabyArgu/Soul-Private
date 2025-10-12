@@ -5,7 +5,6 @@ import {
     SidebarFooter,
     SidebarGroup,
     SidebarGroupContent,
-    SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
@@ -37,15 +36,9 @@ export function AppSidebar() {
     const location = useLocation()
 
     return (
-        <Sidebar className="border-r-0! text-primary-foreground w-[var(--sidebar-width-icon)]!">
-            <SidebarHeader className="flex items-center justify-center h-16">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center">
-                    <span className="text-primary font-bold text-sm">L</span>
-                </div>
-            </SidebarHeader>
-
+        <Sidebar className="border-r-0! text-sidebar-primary-foreground w-[var(--sidebar-width-icon)]!">
             <SidebarContent>
-                <SidebarGroup className="pr-0! pt-4">
+                <SidebarGroup className="pr-0! pt-10">
                     <SidebarGroupContent>
                         <SidebarMenu>
                             {navigationItems.map((item) => {
@@ -53,11 +46,11 @@ export function AppSidebar() {
                                 const isActive = location.pathname === item.href
 
                                 return (
-                                    <SidebarMenuItem key={item.label} className={`pr-0  ${isActive && "rounded-l-full bg-background "}`}>
+                                    <SidebarMenuItem key={item.label} className={`pr-4 ${isActive && "rounded-l-full bg-background "}`}>
                                         <SidebarMenuButton
                                             asChild
                                             isActive={isActive}
-                                            className="relative justify-center rounded-[1.3rem] z-1 h-14 " 
+                                            className="relative justify-center rounded-3xl z-1 h-16 hover:bg-primary hover:text-white active:bg-primary active:text-white"
                                             title={item.label}
                                             size="lg"
                                         >
@@ -68,10 +61,10 @@ export function AppSidebar() {
                                         </SidebarMenuButton>
                                         {isActive && (
                                             <>
-                                                <div className="absolute -top-4 right-0 w-4 h-4 bg-background"></div>
-                                                <div className="absolute -top-8 right-0 w-8 h-8 bg-primary rounded-full"></div>
-                                                <div className="absolute -bottom-4 right-0 w-4 h-4 bg-background"></div>
-                                                <div className="absolute -bottom-8 right-0 w-8 h-8 bg-primary rounded-full"></div>
+                                                <div className="absolute -top-5 right-0 w-5 h-5 bg-background"></div>
+                                                <div className="absolute -top-10 right-0 w-10 h-10 bg-primary rounded-full"></div>
+                                                <div className="absolute -bottom-5 right-0 w-5 h-5 bg-background"></div>
+                                                <div className="absolute -bottom-10 right-0 w-10 h-10 bg-primary rounded-full"></div>
                                             </>
                                         )}
                                     </SidebarMenuItem>
@@ -82,8 +75,10 @@ export function AppSidebar() {
                 </SidebarGroup>
             </SidebarContent>
 
-            <SidebarFooter className="p-4 flex justify-center flex-row">
-                <Button onClick={logout} size="icon" className="hover:bg-white hover:text-sidebar-accent-foreground"><ArrowLeftStartOnRectangleIcon className="!size-6" /></Button>
+            <SidebarFooter className="flex justify-center flex-row p-4">
+                <Button onClick={logout} className="hover:bg-white hover:text-sidebar-accent-foreground w-full h-16 rounded-3xl">
+                    <ArrowLeftStartOnRectangleIcon className="!size-6" />
+                </Button>
             </SidebarFooter>
         </Sidebar>
     )

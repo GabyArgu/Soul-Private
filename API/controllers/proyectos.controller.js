@@ -3,7 +3,7 @@ const { getConnection, sql } = require('../config/database');
 
 const getAll = async (req, res) => {
   try {
-    const { estado, idInstitucion, idModalidad, page = 1, limit = 10 } = req.query;
+    const { estado, idInstitucion, idModalidad } = req.query;
     const pool = await getConnection();
 
     let whereConditions = [];
@@ -26,10 +26,6 @@ const getAll = async (req, res) => {
 
     const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(' AND ')}` : '';
 
-    const offset = (page - 1) * limit;
-    request.input('offset', sql.Int, offset);
-    request.input('limit', sql.Int, parseInt(limit));
-
     const result = await request.query(`
       SELECT p.idProyecto, p.nombre, p.descripcion, p.capacidad, p.horasServicio,
              p.fechaInicio, p.fechaFin, p.estado, p.fechaCreación, p.fechaActualizado,
@@ -42,8 +38,6 @@ const getAll = async (req, res) => {
       LEFT JOIN administradores a ON p.idAdmin = a.idAdmin
       ${whereClause}
       ORDER BY p.fechaCreación DESC
-      OFFSET @offset ROWS
-      FETCH NEXT @limit ROWS ONLY
     `);
 
     // Obtener total de registros
@@ -55,8 +49,6 @@ const getAll = async (req, res) => {
       error: false,
       data: result.recordset,
       pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
         total: countResult.recordset[0].total
       }
     });
