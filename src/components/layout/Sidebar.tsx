@@ -16,6 +16,7 @@ import {
     UsersIcon,
     BriefcaseIcon,
     BellAlertIcon,
+    DocumentArrowUpIcon ,
     ArrowLeftStartOnRectangleIcon
 } from '@heroicons/react/24/solid';
 import { Link, useLocation } from '@tanstack/react-router'
@@ -28,7 +29,7 @@ const navigationItems = [
     { icon: FolderOpenIcon, label: 'Proyectos', href: '/proyectos' },
     { icon: UsersIcon, label: 'Proyectos Usuarios', href: '/proyectos-usuarios' },
     { icon: BriefcaseIcon, label: 'Instituciones', href: '/instituciones' },
-    { icon: BellAlertIcon, label: 'Notificaciones', href: '/notificaciones' },
+    { icon: DocumentArrowUpIcon , label: 'Aplicaciones', href: '/aplicaciones' },
 ]
 
 export function AppSidebar() {

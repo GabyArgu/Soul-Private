@@ -2,190 +2,342 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
-  ChartBarIcon,
-  UsersIcon,
-  CurrencyDollarIcon,
-  ShoppingCartIcon,
-  CalendarIcon,
-  ArrowTopRightOnSquareIcon
+    UsersIcon,
+    BuildingLibraryIcon,
+    DocumentTextIcon,
+    ArrowTopRightOnSquareIcon,
+    CheckCircleIcon,
+    ClockIcon
 } from '@heroicons/react/24/solid';
+import { useEffect, useState } from 'react';
+import { useAuth } from '@/hooks/useAuth'; 
+
+// Tipos de datos
+type StatsData = {
+    totalProyectos: number;
+    proyectosActivos: number;
+    proyectosPendientes: number;
+    totalInstituciones: number;
+    institucionesActivas: number;
+    totalAdministradores: number;
+    proyectosRecientes: any[];
+    institucionesRecientes: any[];
+};
 
 export default function Dashboard() {
-    // Datos de ejemplo - en una app real vendrían de tu API
-    const stats = [
+    const [stats, setStats] = useState<StatsData | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const { user } = useAuth(); 
+
+    // Cargar datos del dashboard
+    useEffect(() => {
+        const fetchDashboardData = async () => {
+            try {
+                setIsLoading(true);
+
+                const [proyectosRes, institucionesRes, adminRes] = await Promise.all([
+                    fetch('http://localhost:3000/api/proyectos', { credentials: 'include' }),
+                    fetch('http://localhost:3000/api/instituciones', { credentials: 'include' }),
+                    fetch('http://localhost:3000/api/admin', { credentials: 'include' })
+                ]);
+
+                const proyectosData = await proyectosRes.json();
+                const institucionesData = await institucionesRes.json();
+                const adminData = await adminRes.json();
+
+                const proyectos = proyectosData.data || proyectosData || [];
+                const instituciones = institucionesData.data || institucionesData || [];
+                const administradores = adminData.data || adminData || [];
+
+                // Calcular estadísticas
+                const proyectosActivos = proyectos.filter((p: any) => p.estado).length;
+                const proyectosPendientes = proyectos.filter((p: any) => !p.estado).length;
+                const institucionesActivas = instituciones.filter((i: any) => i.estado).length;
+
+                // Proyectos recientes (últimos 4 por ID)
+                const proyectosRecientes = proyectos
+                    .sort((a: any, b: any) => b.idProyecto - a.idProyecto)
+                    .slice(0, 4)
+                    .map((p: any) => ({
+                        id: p.idProyecto,
+                        nombre: p.nombre,
+                        institucion: p.institucion,
+                        estado: p.estado,
+                        fecha: p.fechaCreación
+                    }));
+
+                // Instituciones recientes (últimas 4 por ID)
+                const institucionesRecientes = instituciones
+                    .sort((a: any, b: any) => b.idInstitucion - a.idInstitucion)
+                    .slice(0, 4)
+                    .map((i: any) => ({
+                        id: i.idInstitucion,
+                        nombre: i.nombre,
+                        estado: i.estado,
+                        fecha: i.fechaCreación
+                    }));
+
+                setStats({
+                    totalProyectos: proyectos.length,
+                    proyectosActivos,
+                    proyectosPendientes,
+                    totalInstituciones: instituciones.length,
+                    institucionesActivas,
+                    totalAdministradores: administradores.length,
+                    proyectosRecientes,
+                    institucionesRecientes
+                });
+
+            } catch (error) {
+                console.error('Error cargando datos del dashboard:', error);
+                // Datos de ejemplo en caso de error
+                setStats({
+                    totalProyectos: 24,
+                    proyectosActivos: 18,
+                    proyectosPendientes: 6,
+                    totalInstituciones: 12,
+                    institucionesActivas: 10,
+                    totalAdministradores: 5,
+                    proyectosRecientes: [
+                        { id: 45, nombre: "Proyecto de Reforestación", institucion: "Fundación Ecológica", estado: true },
+                        { id: 44, nombre: "Apoyo Escolar Primaria", institucion: "Escuela Santa María", estado: true },
+                        { id: 43, nombre: "Campamento Juvenil", institucion: "Centro Comunitario", estado: false },
+                        { id: 42, nombre: "Recolección de Alimentos", institucion: "Banco de Alimentos", estado: true }
+                    ],
+                    institucionesRecientes: [
+                        { id: 15, nombre: "Hospital Regional", estado: true },
+                        { id: 14, nombre: "Universidad Nacional", estado: true },
+                        { id: 13, nombre: "Casa del Adulto Mayor", estado: false },
+                        { id: 12, nombre: "Centro Deportivo", estado: true }
+                    ]
+                });
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchDashboardData();
+    }, []);
+
+    // Stats cards mejoradas
+    const statsCards = [
         {
-            title: "Ventas Totales",
-            value: "$45,231.89",
-            description: "+20.1% desde el mes pasado",
-            icon: CurrencyDollarIcon,
-            trend: "up"
+            title: "Total de Proyectos",
+            value: stats?.totalProyectos || 0,
+            description: `${stats?.proyectosActivos || 0} activos`,
+            icon: DocumentTextIcon,
+            color: "bg-[#3382B8]",
+            hoverColor: "hover:bg-[#4193CB]",
+            textColor: "text-white",
+            href: "/proyectos"
         },
         {
-            title: "Usuarios Activos",
-            value: "+2,350",
-            description: "+180.1% desde el mes pasado",
+            title: "Proyectos Pendientes",
+            value: stats?.proyectosPendientes || 0,
+            description: "Esperando aprobación",
+            icon: ClockIcon,
+            color: "bg-[#F1D057]",
+            hoverColor: "hover:bg-[#EACA54]",
+            textColor: "text-white",
+            href: "/proyectos-usuarios"
+        },
+        {
+            title: "Instituciones",
+            value: stats?.totalInstituciones || 0,
+            description: `${stats?.institucionesActivas || 0} activas`,
+            icon: BuildingLibraryIcon,
+            color: "bg-[#4193CB]",
+            hoverColor: "hover:bg-[#3382B8]",
+            textColor: "text-white",
+            href: "/instituciones"
+        },
+        {
+            title: "Administradores",
+            value: stats?.totalAdministradores || 0,
+            description: "Usuarios del sistema",
             icon: UsersIcon,
-            trend: "up"
-        },
-        {
-            title: "Pedidos",
-            value: "+12,234",
-            description: "+19% desde el mes pasado",
-            icon: ShoppingCartIcon,
-            trend: "up"
-        },
-        {
-            title: "Rendimiento",
-            value: "99.8%",
-            description: "+2% desde el mes pasado",
-            icon: ChartBarIcon,
-            trend: "up"
+            color: "bg-[#9BCDD3]",
+            hoverColor: "hover:bg-[#B4D7DB]",
+            textColor: "text-white",
+            href: "/administradores"
         }
     ];
 
-    const recentActivities = [
-        { id: 1, user: "Juan Pérez", action: "creó un nuevo pedido", time: "hace 2 min" },
-        { id: 2, user: "María García", action: "actualizó el inventario", time: "hace 15 min" },
-        { id: 3, user: "Carlos López", action: "completó una venta", time: "hace 1 hora" },
-        { id: 4, user: "Ana Martínez", action: "agregó nuevo producto", time: "hace 2 horas" }
-    ];
+    if (isLoading) {
+        return (
+            <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-3xl font-bold tracking-tight text-gray-900">SOUL</h1>
+                        <p className="text-gray-600">Cargando información del sistema...</p>
+                    </div>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    {[...Array(4)].map((_, i) => (
+                        <Card key={i} className="animate-pulse border border-gray-200">
+                            <CardHeader className="space-y-3 pb-4">
+                                <div className="h-5 bg-gray-200 rounded w-3/4"></div>
+                                <div className="h-8 bg-gray-200 rounded w-1/2"></div>
+                                <div className="h-4 bg-gray-200 rounded w-2/3"></div>
+                            </CardHeader>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-6">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-                    <p className="text-muted-foreground">
-                        Bienvenido de vuelta! Aquí está el resumen de hoy.
+                    <h1 className="text-3xl font-bold tracking-tight text-gray-900">SOUL</h1>
+                    <p className="text-gray-600">
+                        Sistema de Gestión de Proyectos SOUL
                     </p>
                 </div>
-                <div className="flex items-center space-x-2">
-                    <Button variant="outline" size="sm">
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        Hoy
-                    </Button>
-                    <Button size="sm">
-                        <ChartBarIcon className="mr-2 h-4 w-4" />
-                        Generar Reporte
-                    </Button>
+                <div className="flex items-center space-x-4">
+                    <div className="text-right">
+                        <p className="text-sm text-gray-500">Usuario conectado</p>
+                        <p className="text-lg font-semibold text-gray-900">
+                            {user?.nombreCompleto || 'Cargando...'}
+                        </p>
+                    </div>
+                    <div className="w-10 h-10 bg-[#4193CB] rounded-full flex items-center justify-center text-white font-bold">
+                        {user?.nombreCompleto ? user.nombreCompleto.charAt(0).toUpperCase() : 'U'}
+                    </div>
                 </div>
             </div>
 
-            {/* Stats Grid */}
+            {/* Stats Grid - Mejorado */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {stats.map((stat, index) => (
-                    <Card key={index}>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">
-                                {stat.title}
-                            </CardTitle>
-                            <stat.icon className="h-4 w-4 text-muted-foreground" />
+                {statsCards.map((stat, index) => (
+                    <Card key={index} className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                        <CardHeader className={`${stat.color} py-4 pb-1 pt-4 rounded-t-lg`}>
+                            <div className="flex items-center justify-between">
+                                <CardTitle className="text-lg font-semibold text-white">
+                                    {stat.title}
+                                </CardTitle>
+                                <stat.icon className="h-6 w-6 text-white opacity-90" />
+                            </div>
                         </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{stat.value}</div>
-                            <p className="text-xs text-muted-foreground">
+                        <CardContent className="py-4 pb-3 pt-0">
+                            <div className="text-3xl font-bold text-gray-900 mb-1">{stat.value}</div>
+                            <p className="text-sm text-gray-600 mb-3">
                                 {stat.description}
                             </p>
+                            <Button
+                                size="sm"
+                                className={`w-full ${stat.color} ${stat.hoverColor} text-white`}
+                                onClick={() => window.location.href = stat.href}
+                            >
+                                Ver más
+                                <ArrowTopRightOnSquareIcon className="ml-1 h-3 w-3" />
+                            </Button>
                         </CardContent>
                     </Card>
                 ))}
             </div>
 
             {/* Main Content Grid */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-                {/* Gráfico principal (ocuparía más espacio) */}
-                <Card className="col-span-4">
-                    <CardHeader>
-                        <CardTitle>Resumen de Ventas</CardTitle>
-                        <CardDescription>
-                            Rendimiento de ventas de los últimos 6 meses
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
+                {/* Proyectos Recientes */}
+                <Card className="col-span-4 border border-gray-200">
+                    <CardHeader className="bg-[#9BCDD3] text-white rounded-t-lg p-4">
+                        <CardTitle className="flex items-center text-lg">
+                            <DocumentTextIcon className="mr-2 h-5 w-5" />
+                            Proyectos Recientes
+                        </CardTitle>
+                        <CardDescription className="text-white/90">
+                            Últimos 4 proyectos registrados en el sistema
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="pl-2">
-                        <div className="h-[300px] flex items-center justify-center border rounded-lg bg-muted/50">
-                            <div className="text-center text-muted-foreground">
-                                <ChartBarIcon className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                                <p>Gráfico de ventas</p>
-                                <p className="text-sm">(Aquí iría tu gráfico con Recharts o Chart.js)</p>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-
-                {/* Actividad Reciente */}
-                <Card className="col-span-3">
-                    <CardHeader>
-                        <CardTitle>Actividad Reciente</CardTitle>
-                        <CardDescription>
-                            Las últimas acciones en el sistema
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-4">
-                            {recentActivities.map((activity) => (
-                                <div key={activity.id} className="flex items-center space-x-4">
-                                    <div className="flex-1 space-y-1">
-                                        <p className="text-sm font-medium leading-none">
-                                            {activity.user}
+                    <CardContent className="p-4">
+                        <div className="space-y-3">
+                            {stats?.proyectosRecientes.map((proyecto) => (
+                                <div key={proyecto.id} className="flex items-center justify-between p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-center space-x-2 mb-1">
+                                            <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                                                ID: {proyecto.id}
+                                            </span>
+                                        </div>
+                                        <p className="text-sm font-medium text-gray-900 truncate">
+                                            {proyecto.nombre}
                                         </p>
-                                        <p className="text-sm text-muted-foreground">
-                                            {activity.action}
+                                        <p className="text-xs text-gray-500 truncate">
+                                            {proyecto.institucion}
                                         </p>
                                     </div>
-                                    <Badge variant="secondary" className="text-xs">
-                                        {activity.time}
+                                    <Badge
+                                        variant={proyecto.estado ? "default" : "secondary"}
+                                        className={proyecto.estado ? "bg-[#4193CB] text-white" : "bg-[#F1D057] text-white"}
+                                    >
+                                        {proyecto.estado ? (
+                                            <CheckCircleIcon className="mr-1 h-3 w-3" />
+                                        ) : (
+                                            <ClockIcon className="mr-1 h-3 w-3" />
+                                        )}
+                                        {proyecto.estado ? "Aprobado" : "Pendiente"}
                                     </Badge>
                                 </div>
                             ))}
                         </div>
-                        <Button variant="ghost" className="w-full mt-4">
-                            Ver toda la actividad
+                        <Button
+                            className="w-full mt-4 bg-[#9BCDD3] hover:bg-[#B4D7DB] text-white"
+                            onClick={() => window.location.href = '/proyectos'}
+                        >
+                            Ver todos los proyectos
+                            <ArrowTopRightOnSquareIcon className="ml-2 h-4 w-4" />
+                        </Button>
+                    </CardContent>
+                </Card>
+
+                {/* Instituciones Recientes */}
+                <Card className="col-span-3 border border-gray-200">
+                    <CardHeader className="bg-[#4193CB] text-white rounded-t-lg p-4">
+                        <CardTitle className="flex items-center text-lg">
+                            <BuildingLibraryIcon className="mr-2 h-5 w-5" />
+                            Instituciones Recientes
+                        </CardTitle>
+                        <CardDescription className="text-white/90">
+                            Últimas 4 instituciones registradas
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="p-4">
+                        <div className="space-y-3">
+                            {stats?.institucionesRecientes.map((institucion) => (
+                                <div key={institucion.id} className="flex items-center justify-between p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-center space-x-2 mb-1">
+                                            <span className="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                                                ID: {institucion.id}
+                                            </span>
+                                        </div>
+                                        <p className="text-sm font-medium text-gray-900 truncate">
+                                            {institucion.nombre}
+                                        </p>
+                                    </div>
+                                    <Badge
+                                        variant={institucion.estado ? "default" : "secondary"}
+                                        className={institucion.estado ? "bg-[#4193CB] text-white" : "bg-[#9BCDD3] text-white"}
+                                    >
+                                        {institucion.estado ? "Activa" : "Inactiva"}
+                                    </Badge>
+                                </div>
+                            ))}
+                        </div>
+                        <Button
+                            className="w-full mt-4 bg-[#4193CB] hover:bg-[#3382B8] text-white"
+                            onClick={() => window.location.href = '/instituciones'}
+                        >
+                            Ver todas las instituciones
                             <ArrowTopRightOnSquareIcon className="ml-2 h-4 w-4" />
                         </Button>
                     </CardContent>
                 </Card>
             </div>
-
-            {/* Tabla de productos más vendidos */}
-            <Card>
-                <CardHeader>
-                    <CardTitle>Productos Más Vendidos</CardTitle>
-                    <CardDescription>
-                        Los productos con mejor desempeño este mes
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="space-y-4">
-                        {[
-                            { name: "Laptop Gaming", sales: 234, revenue: "$12,345" },
-                            { name: "Smartphone Pro", sales: 189, revenue: "$9,876" },
-                            { name: "Tablet Elite", sales: 156, revenue: "$7,890" },
-                            { name: "Auriculares Wireless", sales: 143, revenue: "$3,210" }
-                        ].map((product, index) => (
-                            <div key={index} className="flex items-center justify-between">
-                                <div className="flex items-center space-x-4">
-                                    <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
-                                        <ShoppingCartIcon className="h-4 w-4 text-primary" />
-                                    </div>
-                                    <div>
-                                        <p className="text-sm font-medium">{product.name}</p>
-                                        <p className="text-sm text-muted-foreground">
-                                            {product.sales} ventas
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="text-right">
-                                    <p className="text-sm font-medium">{product.revenue}</p>
-                                    <Badge variant="outline" className="text-xs">
-                                        +12%
-                                    </Badge>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </CardContent>
-            </Card>
         </div>
     );
 }

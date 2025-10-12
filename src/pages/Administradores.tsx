@@ -83,7 +83,7 @@ export default function AdministradoresPage() {
             cell: ({ row }) => {
                 const administrador = row.original;
                 const esUsuarioActual = currentUser && administrador.idAdmin === currentUser.idAdmin;
-                
+
                 return (
                     <div className="font-medium">
                         {administrador.nombreCompleto}
@@ -391,36 +391,36 @@ const carnetRegex = /^[A-Z]{2}\d{6}$/;
 
 // Schema para creación (con contraseña)
 const administradorCreateSchema = z.object({
-  nombreCompleto: z.string().min(1, 'El nombre completo es requerido').max(200, 'El nombre no puede tener más de 200 caracteres'),
-  email: z.string().email('Email inválido'),
-  telefono: z.string()
-    .regex(telefonoRegex, 'El teléfono debe tener el formato 0000-0000')
-    .optional()
-    .or(z.literal('')),
-  carnet: z.string()
-    .regex(carnetRegex, 'El carnet debe tener el formato AB123456 (2 letras + 6 números)')
-    .optional()
-    .or(z.literal('')),
-  password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres'),
-  idRol: z.string().min(1, 'El rol es requerido'),
-  estado: z.boolean().default(true)
+    nombreCompleto: z.string().min(1, 'El nombre completo es requerido').max(200, 'El nombre no puede tener más de 200 caracteres'),
+    email: z.string().email('Email inválido'),
+    telefono: z.string()
+        .regex(telefonoRegex, 'El teléfono debe tener el formato 0000-0000')
+        .optional()
+        .or(z.literal('')),
+    carnet: z.string()
+        .regex(carnetRegex, 'El carnet debe tener el formato AB123456 (2 letras + 6 números)')
+        .optional()
+        .or(z.literal('')),
+    password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres'),
+    idRol: z.string().min(1, 'El rol es requerido'),
+    estado: z.boolean().default(true)
 })
 
 // Schema para edición (sin contraseña requerida)
 const administradorUpdateSchema = z.object({
-  nombreCompleto: z.string().min(1, 'El nombre completo es requerido').max(200, 'El nombre no puede tener más de 200 caracteres'),
-  email: z.string().email('Email inválido'),
-  telefono: z.string()
-    .regex(telefonoRegex, 'El teléfono debe tener el formato 0000-0000')
-    .optional()
-    .or(z.literal('')),
-  carnet: z.string()
-    .regex(carnetRegex, 'El carnet debe tener el formato AB123456 (2 letras + 6 números)')
-    .optional()
-    .or(z.literal('')),
-  password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres').optional().or(z.literal('')),
-  idRol: z.string().min(1, 'El rol es requerido'),
-  estado: z.boolean().default(true)
+    nombreCompleto: z.string().min(1, 'El nombre completo es requerido').max(200, 'El nombre no puede tener más de 200 caracteres'),
+    email: z.string().email('Email inválido'),
+    telefono: z.string()
+        .regex(telefonoRegex, 'El teléfono debe tener el formato 0000-0000')
+        .optional()
+        .or(z.literal('')),
+    carnet: z.string()
+        .regex(carnetRegex, 'El carnet debe tener el formato AB123456 (2 letras + 6 números)')
+        .optional()
+        .or(z.literal('')),
+    password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres').optional().or(z.literal('')),
+    idRol: z.string().min(1, 'El rol es requerido'),
+    estado: z.boolean().default(true)
 })
 
 type AdministradorFormData = z.infer<typeof administradorCreateSchema>
@@ -486,7 +486,6 @@ function AdministradorForm({
                     console.log('✅ Roles cargados:', rolesData.data);
                     setRoles(rolesData.data || rolesData)
                 } else {
-                    console.error('❌ Error cargando roles:', rolesRes.status);
                     // En caso de error, intentar cargar roles por defecto
                     setRoles([
                         { idRol: 1, nombreRol: 'Admin' },
@@ -539,7 +538,7 @@ function AdministradorForm({
     const formatTelefono = (value: string) => {
         // Remover todo excepto números
         const numbers = value.replace(/\D/g, '');
-        
+
         // Aplicar formato 0000-0000
         if (numbers.length <= 4) {
             return numbers;
@@ -552,93 +551,93 @@ function AdministradorForm({
     const formatCarnet = (value: string) => {
         // Convertir a mayúsculas y remover caracteres no permitidos
         const cleaned = value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-        
+
         // Separar letras y números
         const letras = cleaned.match(/[A-Z]/g)?.join('') || '';
         const numeros = cleaned.match(/\d/g)?.join('') || '';
-        
+
         // Combinar (máximo 2 letras y 6 números)
         const letrasFormateadas = letras.slice(0, 2);
         const numerosFormateados = numeros.slice(0, 6);
-        
+
         return letrasFormateadas + numerosFormateados;
     }
 
     const onSubmit = async (data: AdministradorFormData) => {
-    if (isVistaMode || !onSuccess) return;
+        if (isVistaMode || !onSuccess) return;
 
-    try {
-        let url, method, bodyData;
+        try {
+            let url, method, bodyData;
 
-        if (modo === 'crear') {
-            url = 'http://localhost:3000/api/auth/register';
-            method = 'POST';
-            bodyData = {
-                nombreCompleto: data.nombreCompleto,
-                email: data.email,
-                telefono: data.telefono || null,
-                carnet: data.carnet || null,
-                password: data.password,
-                idRol: parseInt(data.idRol),
-                estado: data.estado
-            };
-        } else {
-            url = `http://localhost:3000/api/admin/${administradorEditar?.idAdmin}`;
-            method = 'PUT';
-            bodyData = {
-                nombreCompleto: data.nombreCompleto,
-                email: data.email,
-                telefono: data.telefono || null,
-                carnet: data.carnet || null,
-                idRol: parseInt(data.idRol),
-                estado: data.estado
-            };
-            // Solo incluir password si se proporcionó uno nuevo
-            if (data.password && data.password.trim() !== '') {
-                bodyData.password = data.password;
+            if (modo === 'crear') {
+                url = 'http://localhost:3000/api/auth/register';
+                method = 'POST';
+                bodyData = {
+                    nombreCompleto: data.nombreCompleto,
+                    email: data.email,
+                    telefono: data.telefono || null,
+                    carnet: data.carnet || null,
+                    password: data.password,
+                    idRol: parseInt(data.idRol),
+                    estado: data.estado
+                };
+            } else {
+                url = `http://localhost:3000/api/admin/${administradorEditar?.idAdmin}`;
+                method = 'PUT';
+                bodyData = {
+                    nombreCompleto: data.nombreCompleto,
+                    email: data.email,
+                    telefono: data.telefono || null,
+                    carnet: data.carnet || null,
+                    idRol: parseInt(data.idRol),
+                    estado: data.estado
+                };
+                // Solo incluir password si se proporcionó uno nuevo
+                if (data.password && data.password.trim() !== '') {
+                    bodyData.password  = data.password;
+                }
             }
-        }
 
-        console.log('🔍 === FRONTEND ENVIANDO DATOS ===');
-        console.log('URL:', url);
-        console.log('Método:', method);
-        console.log('Datos completos:', bodyData);
-        console.log('Estado enviado:', bodyData.estado, 'Tipo:', typeof bodyData.estado);
+            console.log('🔍 === FRONTEND ENVIANDO DATOS ===');
+            console.log('URL:', url);
+            console.log('Método:', method);
+            console.log('Datos completos:', bodyData);
+            console.log('Estado enviado:', bodyData.estado, 'Tipo:', typeof bodyData.estado);
 
-        const response = await fetch(url, {
-            method,
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            credentials: 'include',
-            body: JSON.stringify(bodyData)
-        })
+            const response = await fetch(url, {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'include',
+                body: JSON.stringify(bodyData)
+            })
 
-        console.log('📥 Respuesta del servidor - Status:', response.status);
+            console.log('📥 Respuesta del servidor - Status:', response.status);
 
-        if (!response.ok) {
-            const errorText = await response.text();
-            console.error('❌ Error del servidor - Texto:', errorText);
-            let errorData;
-            try {
-                errorData = JSON.parse(errorText);
-            } catch {
-                errorData = { message: errorText };
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('❌ Error del servidor - Texto:', errorText);
+                let errorData;
+                try {
+                    errorData = JSON.parse(errorText);
+                } catch {
+                    errorData = { message: errorText };
+                }
+                console.error('❌ Error del servidor - JSON:', errorData);
+                throw new Error(errorData.message || `Error ${response.status}: ${response.statusText}`)
             }
-            console.error('❌ Error del servidor - JSON:', errorData);
-            throw new Error(errorData.message || `Error ${response.status}: ${response.statusText}`)
+
+            const resultado = await response.json();
+            console.log('✅ Respuesta exitosa:', resultado);
+
+            onSuccess(resultado.data || resultado)
+            toast.success(`Administrador ${modo === 'crear' ? 'creado' : 'actualizado'}`)
+        } catch (error) {
+            console.error('💥 Error completo:', error);
+            toast.error(error instanceof Error ? error.message : 'Error al crear o actualizar administrador')
         }
-
-        const resultado = await response.json();
-        console.log('✅ Respuesta exitosa:', resultado);
-
-        onSuccess(resultado.data || resultado)
-        toast.success(`Administrador ${modo === 'crear' ? 'creado' : 'actualizado'}`)
-    } catch (error) {
-        console.error('💥 Error completo:', error);
-        toast.error(error instanceof Error ? error.message : 'Error al crear o actualizar administrador')
     }
-}
 
     const textoBoton = isSubmitting
         ? (modo === 'crear' ? "Guardando..." : "Actualizando...")
@@ -865,7 +864,7 @@ function AdministradorForm({
                 {esUsuarioActual && modo === 'editar' && (
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                         <p className="text-blue-800 text-sm">
-                            <strong>Nota:</strong> No puedes editar tu propia información desde aquí. 
+                            <strong>Nota:</strong> No puedes editar tu propia información desde aquí.
                             Utiliza la opción de perfil para modificar tus datos personales.
                         </p>
                     </div>
