@@ -1,9 +1,5 @@
-node_modules
-npm-debug.log
-.env
-.git
-.gitignore
-README.md
-.vscode
-.idea
-*.md
+node_modules  # No copiar dependencias (se instalarán en el contenedor)
+npm-debug.log  # Logs de npm
+.env  # Variables de entorno (se pasan por docker-compose)
+.git  # Historial de Git
+*.md  # Archivos markdown

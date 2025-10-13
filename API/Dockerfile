@@ -1,20 +1,19 @@
-# Dockerfile
-FROM node:18-alpine
+FROM node:22-alpine
 
-# Crear directorio de la app
-WORKDIR /usr/src/app
+#Establece /app como directorio de trabajo
+WORKDIR /app        
 
-# Copiar package.json y package-lock.json
-COPY package*.json ./
+# Copiar archivos de dependencias
+COPY package*.json ./       
 
-# Instalar dependencias
+# Instalar solo dependencias de producción
 RUN npm ci --only=production
 
-# Copiar el código fuente
+# Copiar el código de la aplicación
 COPY . .
 
-# Exponer el puerto
+# Exponer el puerto de la API 
 EXPOSE 3000
 
-# Comando para ejecutar la app
+# Comando para iniciar la aplicación
 CMD ["node", "server.js"]
