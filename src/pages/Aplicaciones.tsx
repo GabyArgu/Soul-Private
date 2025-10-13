@@ -580,7 +580,7 @@ export default function AplicacionesPage() {
 					'Content-Type': 'application/json',
 				},
 				credentials: 'include',
-				body: JSON.stringify({ ...aplicacion, nuevoIdEstado: (aplicacion?.idEstado ?? 0) + 1 }),
+				body: JSON.stringify({ ...aplicacion, nuevoIdEstado: idEstado }),
 			})
 
 			const result = await response.json();
