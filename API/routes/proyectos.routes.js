@@ -13,6 +13,18 @@ router.get('/', proyectosController.getAll);
 // Obtener modalidades
 router.get('/modalidades', proyectosController.getModalidades);
 
+// Obtener carreras
+router.get('/catalogos/carreras', proyectosController.getCarreras);
+
+// Obtener habilidades
+router.get('/catalogos/habilidades', proyectosController.getHabilidades);
+
+// Obtener idiomas
+router.get('/catalogos/idiomas', proyectosController.getIdiomas);
+
+// Obtener niveles de idioma
+router.get('/catalogos/niveles-idioma', proyectosController.getNivelesIdioma);
+
 // Obtener un proyecto por ID
 router.get('/:id', proyectosController.getById);
 

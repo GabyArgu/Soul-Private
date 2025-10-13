@@ -69,83 +69,6 @@ const getAll = async (req, res) => {
   }
 };
 
-const aprobarProyecto = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const pool = await getConnection();
-
-    console.log('ID del proyecto a aprobar:', id);
-    console.log('ID del admin que aprueba:', req.admin?.idAdmin);
-
-    // Verificar si el proyecto existe y obtener el idUsuario
-    const checkProyecto = await pool.request()
-      .input('idProyecto', sql.Int, id)
-      .query('SELECT idProyecto, idAdmin, idUsuario FROM proyectos WHERE idProyecto = @idProyecto');
-
-    if (checkProyecto.recordset.length === 0) {
-      return res.status(404).json({ error: true, message: 'Proyecto no encontrado' });
-    }
-
-    const proyecto = checkProyecto.recordset[0];
-    console.log('Proyecto encontrado:', proyecto);
-
-    // Verificar que sea proyecto de usuario (sin idAdmin)
-    if (proyecto.idAdmin !== null) {
-      return res.status(400).json({ error: true, message: 'Este proyecto ya fue aprobado' });
-    }
-
-    // Verificar que tenga idUsuario
-    if (!proyecto.idUsuario) {
-      return res.status(400).json({ error: true, message: 'Proyecto no tiene usuario asociado' });
-    }
-
-    const transaction = pool.transaction();
-    
-    try {
-      await transaction.begin();
-
-      // Aprobar proyecto
-      const updateResult = await transaction.request()
-        .input('idProyecto', sql.Int, id)
-        .input('idAdmin', sql.Int, req.admin.idAdmin)
-        .query(`
-          UPDATE proyectos 
-          SET idAdmin = @idAdmin, estado = 1, fechaActualizado = SYSUTCDATETIME()
-          WHERE idProyecto = @idProyecto
-        `);
-
-      console.log('Proyecto aprobado, filas afectadas:', updateResult.rowsAffected);
-
-      // Crear notificación para el usuario
-      await transaction.request()
-        .input('idUsuario', sql.Int, proyecto.idUsuario)
-        .input('idProyecto', sql.Int, id)
-        .input('titulo', sql.NVarChar, 'Proyecto Aprobado!')
-        .input('cuerpo', sql.NVarChar, 'Tu proyecto "' + proyecto.nombre + '" ha sido propuesto ha sido aprobado exitosamente.')
-        .input('estaLeida', sql.Bit, 0)
-        .query(`
-          INSERT INTO notificaciones (idUsuario, idProyecto, titulo, cuerpo, estaLeida, fechaCreación)
-          VALUES (@idUsuario, @idProyecto, @titulo, @cuerpo, @estaLeida, SYSUTCDATETIME())
-        `);
-
-      await transaction.commit();
-
-      console.log('Notificación creada para el usuario:', proyecto.idUsuario);
-
-      res.json({
-        error: false,
-        message: 'Proyecto aprobado exitosamente'
-      });
-    } catch (err) {
-      await transaction.rollback();
-      throw err;
-    }
-  } catch (err) {
-    console.error('Error en aprobarProyecto:', err);
-    res.status(500).json({ error: true, message: 'Error al aprobar proyecto' });
-  }
-};
-
 const getById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -161,7 +84,7 @@ const getById = async (req, res) => {
     const pool = await getConnection();
 
     const result = await pool.request()
-      .input('idProyecto', sql.Int, parseInt(id)) // ✅ Asegurar que sea número
+      .input('idProyecto', sql.Int, parseInt(id))
       .query(`
         SELECT p.idProyecto, p.nombre, p.descripcion, p.capacidad, p.horasServicio,
                p.fechaInicio, p.fechaFin, p.fechaAplicacion, p.estado, p.fechaCreación, p.fechaActualizado,
@@ -237,6 +160,50 @@ const getModalidades = async (req, res) => {
   }
 };
 
+const getCarreras = async (req, res) => {
+  try {
+    const pool = await getConnection();
+    const result = await pool.request().query('SELECT idCarrera, nombre FROM carreras ORDER BY nombre ASC');
+    res.json({ error: false, data: result.recordset });
+  } catch (err) {
+    console.error('Error en getCarreras:', err);
+    res.status(500).json({ error: true, message: 'Error al obtener carreras' });
+  }
+};
+
+const getHabilidades = async (req, res) => {
+  try {
+    const pool = await getConnection();
+    const result = await pool.request().query('SELECT idHabilidad, nombre, tipo FROM habilidades ORDER BY tipo, nombre ASC');
+    res.json({ error: false, data: result.recordset });
+  } catch (err) {
+    console.error('Error en getHabilidades:', err);
+    res.status(500).json({ error: true, message: 'Error al obtener habilidades' });
+  }
+};
+
+const getIdiomas = async (req, res) => {
+  try {
+    const pool = await getConnection();
+    const result = await pool.request().query('SELECT idIdioma, nombre FROM idiomas ORDER BY nombre ASC');
+    res.json({ error: false, data: result.recordset });
+  } catch (err) {
+    console.error('Error en getIdiomas:', err);
+    res.status(500).json({ error: true, message: 'Error al obtener idiomas' });
+  }
+};
+
+const getNivelesIdioma = async (req, res) => {
+  try {
+    const pool = await getConnection();
+    const result = await pool.request().query('SELECT idINivel, codigo, nombre FROM nivelesIdioma ORDER BY idINivel ASC');
+    res.json({ error: false, data: result.recordset });
+  } catch (err) {
+    console.error('Error en getNivelesIdioma:', err);
+    res.status(500).json({ error: true, message: 'Error al obtener niveles de idioma' });
+  }
+};
+
 const create = async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -247,7 +214,6 @@ const create = async (req, res) => {
     const {
       idInstitucion, nombre, descripcion, capacidad, horasServicio,
       fechaInicio, fechaFin, fechaAplicacion, idModalidad, carreras, habilidades, idiomas
-      // No recibimos estado del body para creación - siempre será true
     } = req.body;
 
     const pool = await getConnection();
@@ -256,7 +222,7 @@ const create = async (req, res) => {
     try {
       await transaction.begin();
 
-      // Insertar proyecto - estado siempre true para nuevos proyectos
+      // Insertar proyecto
       const result = await transaction.request()
         .input('idInstitucion', sql.Int, idInstitucion)
         .input('nombre', sql.NVarChar, nombre)
@@ -268,7 +234,7 @@ const create = async (req, res) => {
         .input('fechaAplicacion', sql.Date, fechaAplicacion || null)
         .input('idModalidad', sql.TinyInt, idModalidad || null)
         .input('idAdmin', sql.Int, req.admin.idAdmin)
-        .input('estado', sql.Bit, true) // <- Siempre true para nuevos proyectos
+        .input('estado', sql.Bit, true)
         .query(`
           INSERT INTO proyectos 
           (idInstitucion, nombre, descripcion, capacidad, horasServicio, 
@@ -280,7 +246,37 @@ const create = async (req, res) => {
 
       const idProyecto = result.recordset[0].idProyecto;
 
-      // ... resto del código para insertar carreras, habilidades, idiomas se mantiene igual
+      // Insertar carreras si se proporcionaron
+      if (Array.isArray(carreras)) {
+        for (const idCarrera of carreras) {
+          await transaction.request()
+            .input('idProyecto', sql.Int, idProyecto)
+            .input('idCarrera', sql.Int, idCarrera)
+            .query('INSERT INTO carrerasProyecto (idProyecto, idCarrera) VALUES (@idProyecto, @idCarrera)');
+        }
+      }
+
+      // Insertar habilidades si se proporcionaron
+      if (Array.isArray(habilidades)) {
+        for (const habilidad of habilidades) {
+          await transaction.request()
+            .input('idProyecto', sql.Int, idProyecto)
+            .input('idHabilidad', sql.Int, habilidad.idHabilidad)
+            .input('esRequerida', sql.Bit, habilidad.esRequerida || true)
+            .query('INSERT INTO habilidadesProyecto (idProyecto, idHabilidad, esRequerida) VALUES (@idProyecto, @idHabilidad, @esRequerida)');
+        }
+      }
+
+      // Insertar idiomas si se proporcionaron
+      if (Array.isArray(idiomas)) {
+        for (const idioma of idiomas) {
+          await transaction.request()
+            .input('idProyecto', sql.Int, idProyecto)
+            .input('idIdioma', sql.Int, idioma.idIdioma)
+            .input('idINivel', sql.Int, idioma.idINivel)
+            .query('INSERT INTO idiomasProyecto (idProyecto, idIdioma, idINivel) VALUES (@idProyecto, @idIdioma, @idINivel)');
+        }
+      }
       
       await transaction.commit();
 
@@ -307,77 +303,131 @@ const update = async (req, res) => {
     }
 
     const { id } = req.params;
-    const { nombre, descripcion, capacidad, horasServicio, fechaInicio, fechaFin, fechaAplicacion, idModalidad, estado } = req.body; // <- Añadir estado
+    const { 
+      nombre, descripcion, capacidad, horasServicio, fechaInicio, 
+      fechaFin, fechaAplicacion, idModalidad, estado, carreras, habilidades, idiomas 
+    } = req.body;
 
     const pool = await getConnection();
+    const transaction = pool.transaction();
 
-    // Verificar si existe
-    const checkProyecto = await pool.request()
-      .input('idProyecto', sql.Int, id)
-      .query('SELECT idProyecto FROM proyectos WHERE idProyecto = @idProyecto');
+    try {
+      await transaction.begin();
 
-    if (checkProyecto.recordset.length === 0) {
-      return res.status(404).json({ error: true, message: 'Proyecto no encontrado' });
-    }
+      // Verificar si existe
+      const checkProyecto = await transaction.request()
+        .input('idProyecto', sql.Int, id)
+        .query('SELECT idProyecto FROM proyectos WHERE idProyecto = @idProyecto');
 
-    // Construir query dinámico
-    let updateFields = [];
-    let request = pool.request().input('idProyecto', sql.Int, id);
+      if (checkProyecto.recordset.length === 0) {
+        await transaction.rollback();
+        return res.status(404).json({ error: true, message: 'Proyecto no encontrado' });
+      }
 
-    if (nombre) {
-      updateFields.push('nombre = @nombre');
-      request.input('nombre', sql.NVarChar, nombre);
-    }
-    if (descripcion !== undefined) {
-      updateFields.push('descripcion = @descripcion');
-      request.input('descripcion', sql.NVarChar, descripcion || null);
-    }
-    if (capacidad) {
-      updateFields.push('capacidad = @capacidad');
-      request.input('capacidad', sql.Int, capacidad);
-    }
-    if (horasServicio) {
-      updateFields.push('horasServicio = @horasServicio');
-      request.input('horasServicio', sql.SmallInt, horasServicio);
-    }
-    if (fechaInicio !== undefined) {
-      updateFields.push('fechaInicio = @fechaInicio');
-      request.input('fechaInicio', sql.Date, fechaInicio || null);
-    }
-    if (fechaFin !== undefined) {
-      updateFields.push('fechaFin = @fechaFin');
-      request.input('fechaFin', sql.Date, fechaFin || null);
-    }
-    if (fechaAplicacion !== undefined) {
-      updateFields.push('fechaAplicacion = @fechaAplicacion');
-      request.input('fechaAplicacion', sql.Date, fechaAplicacion || null);
-    }
-    if (idModalidad !== undefined) {
-      updateFields.push('idModalidad = @idModalidad');
-      request.input('idModalidad', sql.TinyInt, idModalidad || null);
-    }
-    // Añadir estado a los campos actualizables
-    if (estado !== undefined) {
-      updateFields.push('estado = @estado');
-      request.input('estado', sql.Bit, estado);
-    }
+      // Construir query dinámico para actualizar proyecto
+      let updateFields = [];
+      let request = transaction.request().input('idProyecto', sql.Int, id);
 
-    if (updateFields.length === 0) {
-      return res.status(400).json({ error: true, message: 'No hay campos para actualizar' });
+      if (nombre) {
+        updateFields.push('nombre = @nombre');
+        request.input('nombre', sql.NVarChar, nombre);
+      }
+      if (descripcion !== undefined) {
+        updateFields.push('descripcion = @descripcion');
+        request.input('descripcion', sql.NVarChar, descripcion || null);
+      }
+      if (capacidad) {
+        updateFields.push('capacidad = @capacidad');
+        request.input('capacidad', sql.Int, capacidad);
+      }
+      if (horasServicio) {
+        updateFields.push('horasServicio = @horasServicio');
+        request.input('horasServicio', sql.SmallInt, horasServicio);
+      }
+      if (fechaInicio !== undefined) {
+        updateFields.push('fechaInicio = @fechaInicio');
+        request.input('fechaInicio', sql.Date, fechaInicio || null);
+      }
+      if (fechaFin !== undefined) {
+        updateFields.push('fechaFin = @fechaFin');
+        request.input('fechaFin', sql.Date, fechaFin || null);
+      }
+      if (fechaAplicacion !== undefined) {
+        updateFields.push('fechaAplicacion = @fechaAplicacion');
+        request.input('fechaAplicacion', sql.Date, fechaAplicacion || null);
+      }
+      if (idModalidad !== undefined) {
+        updateFields.push('idModalidad = @idModalidad');
+        request.input('idModalidad', sql.TinyInt, idModalidad || null);
+      }
+      if (estado !== undefined) {
+        updateFields.push('estado = @estado');
+        request.input('estado', sql.Bit, estado);
+      }
+
+      if (updateFields.length > 0) {
+        updateFields.push('fechaActualizado = SYSUTCDATETIME()');
+        await request.query(`
+          UPDATE proyectos 
+          SET ${updateFields.join(', ')}
+          WHERE idProyecto = @idProyecto
+        `);
+      }
+
+      // Actualizar carreras si se proporcionaron
+      if (Array.isArray(carreras)) {
+        await transaction.request()
+          .input('idProyecto', sql.Int, id)
+          .query('DELETE FROM carrerasProyecto WHERE idProyecto = @idProyecto');
+
+        for (const idCarrera of carreras) {
+          await transaction.request()
+            .input('idProyecto', sql.Int, id)
+            .input('idCarrera', sql.Int, idCarrera)
+            .query('INSERT INTO carrerasProyecto (idProyecto, idCarrera) VALUES (@idProyecto, @idCarrera)');
+        }
+      }
+
+      // Actualizar habilidades si se proporcionaron
+      if (Array.isArray(habilidades)) {
+        await transaction.request()
+          .input('idProyecto', sql.Int, id)
+          .query('DELETE FROM habilidadesProyecto WHERE idProyecto = @idProyecto');
+
+        for (const habilidad of habilidades) {
+          await transaction.request()
+            .input('idProyecto', sql.Int, id)
+            .input('idHabilidad', sql.Int, habilidad.idHabilidad)
+            .input('esRequerida', sql.Bit, habilidad.esRequerida || true)
+            .query('INSERT INTO habilidadesProyecto (idProyecto, idHabilidad, esRequerida) VALUES (@idProyecto, @idHabilidad, @esRequerida)');
+        }
+      }
+
+      // Actualizar idiomas si se proporcionaron
+      if (Array.isArray(idiomas)) {
+        await transaction.request()
+          .input('idProyecto', sql.Int, id)
+          .query('DELETE FROM idiomasProyecto WHERE idProyecto = @idProyecto');
+
+        for (const idioma of idiomas) {
+          await transaction.request()
+            .input('idProyecto', sql.Int, id)
+            .input('idIdioma', sql.Int, idioma.idIdioma)
+            .input('idINivel', sql.Int, idioma.idINivel)
+            .query('INSERT INTO idiomasProyecto (idProyecto, idIdioma, idINivel) VALUES (@idProyecto, @idIdioma, @idINivel)');
+        }
+      }
+
+      await transaction.commit();
+
+      res.json({
+        error: false,
+        message: 'Proyecto actualizado exitosamente'
+      });
+    } catch (err) {
+      await transaction.rollback();
+      throw err;
     }
-
-    updateFields.push('fechaActualizado = SYSUTCDATETIME()');
-
-    await request.query(`
-      UPDATE proyectos 
-      SET ${updateFields.join(', ')}
-      WHERE idProyecto = @idProyecto
-    `);
-
-    res.json({
-      error: false,
-      message: 'Proyecto actualizado exitosamente'
-    });
   } catch (err) {
     console.error('Error en update:', err);
     res.status(500).json({ error: true, message: 'Error al actualizar proyecto' });
@@ -629,10 +679,91 @@ const updateIdiomas = async (req, res) => {
   }
 };
 
+const aprobarProyecto = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const pool = await getConnection();
+
+    console.log('ID del proyecto a aprobar:', id);
+    console.log('ID del admin que aprueba:', req.admin?.idAdmin);
+
+    // Verificar si el proyecto existe y obtener el idUsuario
+    const checkProyecto = await pool.request()
+      .input('idProyecto', sql.Int, id)
+      .query('SELECT idProyecto, idAdmin, idUsuario FROM proyectos WHERE idProyecto = @idProyecto');
+
+    if (checkProyecto.recordset.length === 0) {
+      return res.status(404).json({ error: true, message: 'Proyecto no encontrado' });
+    }
+
+    const proyecto = checkProyecto.recordset[0];
+    console.log('Proyecto encontrado:', proyecto);
+
+    // Verificar que sea proyecto de usuario (sin idAdmin)
+    if (proyecto.idAdmin !== null) {
+      return res.status(400).json({ error: true, message: 'Este proyecto ya fue aprobado' });
+    }
+
+    // Verificar que tenga idUsuario
+    if (!proyecto.idUsuario) {
+      return res.status(400).json({ error: true, message: 'Proyecto no tiene usuario asociado' });
+    }
+
+    const transaction = pool.transaction();
+    
+    try {
+      await transaction.begin();
+
+      // Aprobar proyecto
+      const updateResult = await transaction.request()
+        .input('idProyecto', sql.Int, id)
+        .input('idAdmin', sql.Int, req.admin.idAdmin)
+        .query(`
+          UPDATE proyectos 
+          SET idAdmin = @idAdmin, estado = 1, fechaActualizado = SYSUTCDATETIME()
+          WHERE idProyecto = @idProyecto
+        `);
+
+      console.log('Proyecto aprobado, filas afectadas:', updateResult.rowsAffected);
+
+      // Crear notificación para el usuario
+      await transaction.request()
+        .input('idUsuario', sql.Int, proyecto.idUsuario)
+        .input('idProyecto', sql.Int, id)
+        .input('titulo', sql.NVarChar, 'Proyecto Aprobado!')
+        .input('cuerpo', sql.NVarChar, 'Tu proyecto "' + proyecto.nombre + '" ha sido propuesto ha sido aprobado exitosamente.')
+        .input('estaLeida', sql.Bit, 0)
+        .query(`
+          INSERT INTO notificaciones (idUsuario, idProyecto, titulo, cuerpo, estaLeida, fechaCreación)
+          VALUES (@idUsuario, @idProyecto, @titulo, @cuerpo, @estaLeida, SYSUTCDATETIME())
+        `);
+
+      await transaction.commit();
+
+      console.log('Notificación creada para el usuario:', proyecto.idUsuario);
+
+      res.json({
+        error: false,
+        message: 'Proyecto aprobado exitosamente'
+      });
+    } catch (err) {
+      await transaction.rollback();
+      throw err;
+    }
+  } catch (err) {
+    console.error('Error en aprobarProyecto:', err);
+    res.status(500).json({ error: true, message: 'Error al aprobar proyecto' });
+  }
+};
+
 module.exports = {
   getAll,
   getById,
   getModalidades,
+  getCarreras,
+  getHabilidades,
+  getIdiomas,
+  getNivelesIdioma,
   create,
   update,
   toggleEstado,
