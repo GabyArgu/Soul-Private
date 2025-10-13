@@ -480,9 +480,7 @@ function ProyectoFormVista({ proyecto, onCancel }: { proyecto: Proyecto, onCance
                 <div className="flex justify-end space-x-2 pt-4">
                     <Button
                         type="button"
-                        variant="outline"
                         onClick={onCancel}
-                        className="bg-[#B4D7DB] border-[#B4D7DB] text-white hover:bg-[#9BCDD3] hover:border-[#9BCDD3]"
                     >
                         Cerrar
                     </Button>
@@ -796,9 +794,7 @@ export default function ProyectosUsuariosPage() {
                     <div className="flex justify-center space-x-4 pt-3">
                         <Button
                             type="button"
-                            variant="outline"
                             onClick={() => setIsAprobarModalOpen(false)}
-                            className="bg-[#B4D7DB] border-[#B4D7DB] text-white hover:bg-[#9BCDD3] hover:border-[#9BCDD3]"
                         >
                             Cancelar
                         </Button>
@@ -832,9 +828,7 @@ export default function ProyectosUsuariosPage() {
                     <div className="flex justify-center space-x-4 pt-3">
                         <Button
                             type="button"
-                            variant="outline"
                             onClick={() => setIsRechazarModalOpen(false)}
-                            className="bg-[#B4D7DB] border-[#B4D7DB] text-white hover:bg-[#9BCDD3] hover:border-[#9BCDD3]"
                         >
                             Cancelar
                         </Button>
