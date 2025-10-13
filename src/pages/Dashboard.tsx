@@ -276,10 +276,7 @@ export default function Dashboard() {
                                             {proyecto.institucion}
                                         </p>
                                     </div>
-                                    <Badge
-                                        variant={proyecto.estado ? "default" : "secondary"}
-                                        className={proyecto.estado ? "bg-[#4193CB] text-white" : "bg-[#F1D057] text-white"}
-                                    >
+                                    <Badge variant={proyecto.estado ? "default" : "secondary"}>
                                         {proyecto.estado ? (
                                             <CheckCircleIcon className="mr-1 h-3 w-3" />
                                         ) : (
@@ -325,10 +322,7 @@ export default function Dashboard() {
                                             {institucion.nombre}
                                         </p>
                                     </div>
-                                    <Badge
-                                        variant={institucion.estado ? "default" : "secondary"}
-                                        className={institucion.estado ? "bg-[#4193CB] text-white" : "bg-[#9BCDD3] text-white"}
-                                    >
+                                    <Badge variant={institucion.estado ? "default" : "secondary"}>
                                         {institucion.estado ? "Activa" : "Inactiva"}
                                     </Badge>
                                 </div>

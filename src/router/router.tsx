@@ -18,6 +18,7 @@ import Proyectos from '@/pages/Proyectos';
 import ProyectosUsuarios from '@/pages/ProyectosUsuarios';
 import Instituciones from '@/pages/Instituciones'; 
 import Administradores from '@/pages/Administradores';
+import Aplicaciones from '@/pages/Aplicaciones';
 
 // Función para verificar autenticación
 const checkAuth = async (): Promise<boolean> => {
@@ -114,6 +115,12 @@ const administradoresRoute = createRoute({
   component: Administradores,
 });
 
+const aplicacionesRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: '/aplicaciones',
+  component: Aplicaciones,
+});
+
 // --- Árbol de rutas ---
 const routeTree = rootRoute.addChildren([
   indexRoute,
@@ -123,7 +130,8 @@ const routeTree = rootRoute.addChildren([
     proyectosRoute,
     proyectosUsuariosRoute,
     institucionesRoute, 
-    administradoresRoute
+    administradoresRoute,
+    aplicacionesRoute
   ]),
 ]);
 

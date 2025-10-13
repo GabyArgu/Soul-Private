@@ -113,10 +113,7 @@ export default function InstitucionesPage() {
                 const estado = row.getValue("estado") as boolean
                 return (
                     <div className="flex justify-center">
-                        <Badge
-                            variant={estado ? "default" : "secondary"}
-                            className={estado ? "bg-secondary text-white hover:bg-[#4193CB]" : "bg-[#9BCDD3] text-white hover:bg-[#B4D7DB]"}
-                        >
+                        <Badge variant={estado ? "default" : "secondary"}>
                             {estado ? "Activo" : "Inactivo"}
                         </Badge>
                     </div>
@@ -317,17 +314,15 @@ export default function InstitucionesPage() {
                     <div className="flex justify-center space-x-4 pt-3">
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="warning"
                             onClick={cancelarEliminar}
-                            className="bg-[#F1D057] text-white hover:bg-[#EACA54]"
                         >
                             Cancelar
                         </Button>
                         <Button
                             type="button"
-                            variant="destructive"
+                            variant="secondary"
                             onClick={confirmarEliminar}
-                            className="bg-[#3382B8] hover:bg-[#4193CB] text-white"
                         >
                             Eliminar
                         </Button>
@@ -784,7 +779,6 @@ function InstitucionForm({
                 <div className="flex justify-end space-x-2 pt-4">
                     <Button
                         type="button"
-                        variant="outline"
                         onClick={onCancel}
                         disabled={isSubmitting}
                     >

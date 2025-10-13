@@ -28,6 +28,7 @@ app.use('/api/instituciones', require('./routes/instituciones.routes'));
 app.use('/api/departamentos', require('./routes/departamentos.routes'));
 app.use('/api/municipios', require('./routes/municipios.routes'));
 app.use('/api/admin/roles', require('./routes/roles.routes'));
+app.use('/api/aplicaciones', require('./routes/aplicaciones.routes'));
 
 // Error handler
 app.use((err, req, res, next) => {

@@ -145,10 +145,7 @@ export default function AdministradoresPage() {
                 const estado = row.getValue("estado") as boolean
                 return (
                     <div className="flex justify-center">
-                        <Badge
-                            variant={estado ? "default" : "secondary"}
-                            className={estado ? "bg-secondary text-white hover:bg-[#4193CB]" : "bg-[#9BCDD3] text-white hover:bg-[#B4D7DB]"}
-                        >
+                        <Badge variant={estado ? "default" : "secondary"}>
                             {estado ? "Activo" : "Inactivo"}
                         </Badge>
                     </div>
@@ -353,17 +350,15 @@ export default function AdministradoresPage() {
                     <div className="flex justify-center space-x-4 pt-2">
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="warning"
                             onClick={cancelarEliminar}
-                            className="bg-[#F1D057] text-white hover:bg-[#EACA54]"
                         >
                             Cancelar
                         </Button>
                         <Button
                             type="button"
-                            variant="destructive"
+                            variant="secondary"
                             onClick={confirmarEliminar}
-                            className="bg-[#3382B8] hover:bg-[#4193CB] text-white"
                         >
                             Eliminar
                         </Button>
@@ -594,7 +589,7 @@ function AdministradorForm({
                 };
                 // Solo incluir password si se proporcionó uno nuevo
                 if (data.password && data.password.trim() !== '') {
-                    bodyData.password  = data.password;
+                    bodyData.password = data.password;
                 }
             }
 
@@ -842,10 +837,7 @@ function AdministradorForm({
                                 </div>
                                 <FormControl>
                                     {isVistaMode ? (
-                                        <Badge
-                                            variant={field.value ? "default" : "secondary"}
-                                            className={field.value ? "bg-secondary text-white" : "bg-[#9BCDD3] text-white"}
-                                        >
+                                        <Badge variant={field.value ? "default" : "secondary"}>
                                             {field.value ? "Activo" : "Inactivo"}
                                         </Badge>
                                     ) : (
@@ -873,7 +865,6 @@ function AdministradorForm({
                 <div className="flex justify-end space-x-2 pt-4">
                     <Button
                         type="button"
-                        variant="outline"
                         onClick={onCancel}
                         disabled={isSubmitting}
                     >
